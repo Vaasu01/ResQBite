@@ -77,14 +77,10 @@ export const env = {
   /** Max file size in bytes for image uploads */
   UPLOAD_MAX_SIZE_MB:    parseInt(optional("UPLOAD_MAX_SIZE_MB", "2"), 10),
 
-  // ─── SMTP ────────────────────────────────────────────────────────────────────
-  // Support both SMTP_USER/SMTP_PASS (our naming) and SMTP_EMAIL/SMTP_PASSWORD (provided)
-  SMTP_HOST:   optional("SMTP_HOST", "smtp.gmail.com"),
-  SMTP_PORT:   parseInt(optional("SMTP_PORT", "587"), 10),
-  SMTP_SECURE: optional("SMTP_SECURE", "false") === "true",
-  SMTP_USER:   process.env.SMTP_USER || process.env.SMTP_EMAIL || "",
-  SMTP_PASS:   process.env.SMTP_PASS || process.env.SMTP_PASSWORD || "",
-  EMAIL_FROM:  optional("EMAIL_FROM", `RescueBite <${process.env.SMTP_EMAIL || process.env.SMTP_USER || "noreply@rescuebite.org"}>`),
+  // ─── Email (Resend HTTPS API) ────────────────────────────────────────────────
+  RESEND_API_KEY: optional("RESEND_API_KEY", ""),
+  EMAIL_FROM:     optional("EMAIL_FROM", "ResQBite <noreply@resqbite.org>"),
+
 
   // ─── Cache ───────────────────────────────────────────────────────────────────
   /** Redis URL — if empty, falls back to in-process LRU cache */

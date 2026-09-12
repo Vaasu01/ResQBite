@@ -1,4 +1,4 @@
-import { getTransporter } from "../config/mailer.js";
+import { getResendClient } from "../config/mailer.js";
 import { env } from "../config/env.js";
 import { logger } from "../utils/logger.js";
 import * as templates from "../utils/emailTemplates.js";
@@ -6,30 +6,37 @@ import * as templates from "../utils/emailTemplates.js";
 /**
  * Send an email.
  * - In test mode: skip entirely.
- * - If SMTP is available: send via nodemailer.
- * - If SMTP is unavailable: log to console so dev can see what would have been sent.
+ * - If Resend is configured: send via Resend HTTPS API.
+ * - If Resend is unavailable: log to console so dev can see what would have been sent.
  * Email failures NEVER crash a request.
  */
 const send = async ({ to, subject, html }) => {
   if (env.isTest()) return;
 
-  const transporter = getTransporter();
+  const resend = getResendClient();
 
-  // Development fallback — log email to console when SMTP unavailable
-  if (!transporter) {
-    logger.info(`[Email] 📧 TO: ${to} | SUBJECT: ${subject} | (SMTP not configured — logged only)`);
+  // Development fallback — log email to console when Resend unavailable
+  if (!resend) {
+    logger.info(`[Email] 📧 TO: ${to} | SUBJECT: ${subject} | (Resend not configured — logged only)`);
     return;
   }
 
   try {
-    const info = await transporter.sendMail({
-      from:    env.EMAIL_FROM,
+    const { data, error } = await resend.emails.send({
+      from: env.EMAIL_FROM,
       to,
       subject,
       html,
     });
-    logger.info(`[Email] ✅ Sent to ${to} — "${subject}" [${info.messageId}]`);
-    return info;
+
+    if (error) {
+      logger.warn(`[Email] ⚠️  Failed to send to ${to}: ${error.message || error.name || JSON.stringify(error)}`);
+      logger.info(`[Email] 📧 UNSENT — TO: ${to} | SUBJECT: ${subject}`);
+      return;
+    }
+
+    logger.info(`[Email] ✅ Sent to ${to} — "${subject}" [${data?.id || ""}]`);
+    return data;
   } catch (error) {
     // Log the email content so nothing is silently lost in development
     logger.warn(`[Email] ⚠️  Failed to send to ${to}: ${error.message}`);
@@ -37,6 +44,9 @@ const send = async ({ to, subject, html }) => {
     // Never throw — email failure must not crash any request
   }
 };
+
+export { send };
+
 
 export const emailService = {
   sendEmailVerification: (user, verifyUrl) => {

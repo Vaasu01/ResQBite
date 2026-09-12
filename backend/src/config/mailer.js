@@ -1,53 +1,47 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 import { env } from "./env.js";
 import { logger } from "../utils/logger.js";
 
-let transporter = null;
-let smtpAvailable = false;
+let resendClient = null;
 
-export const getTransporter = () => {
-  if (transporter) return transporter;
+/**
+ * Returns a configured Resend client instance, or null if RESEND_API_KEY is not configured.
+ */
+export const getResendClient = () => {
+  if (resendClient) return resendClient;
 
-  // If no SMTP credentials configured, skip entirely
-  if (!env.SMTP_USER || !env.SMTP_PASS) {
-    logger.warn("[SMTP] No credentials configured — emails will be logged only.");
+  if (!env.RESEND_API_KEY) {
+    logger.warn("[Email] No RESEND_API_KEY configured — emails will be logged only.");
     return null;
   }
 
-  transporter = nodemailer.createTransport({
-    host:   env.SMTP_HOST,
-    port:   env.SMTP_PORT,
-    secure: env.SMTP_SECURE,
-    auth: {
-      user: env.SMTP_USER,
-      pass: env.SMTP_PASS,
-    },
-    pool:           true,
-    maxConnections: 3,
-    maxMessages:    100,
-    // Increase timeouts for slow SMTP servers
-    connectionTimeout: 10000,
-    greetingTimeout:   10000,
-    socketTimeout:     15000,
-  });
-
-  // Verify connection — non-blocking, just logs result
-  if (!env.isTest()) {
-    transporter.verify((error) => {
-      if (error) {
-        smtpAvailable = false;
-        logger.warn(`[SMTP] Connection failed: ${error.message}`);
-        logger.warn("[SMTP] Emails will be logged to console instead of sent.");
-        logger.warn("[SMTP] Fix: Ensure Gmail 2FA is ON and you are using an App Password.");
-        logger.warn("[SMTP] Get App Password: Google Account → Security → App Passwords");
-      } else {
-        smtpAvailable = true;
-        logger.info("[SMTP] ✅ Connected and ready to send emails.");
-      }
-    });
-  }
-
-  return transporter;
+  resendClient = new Resend(env.RESEND_API_KEY);
+  return resendClient;
 };
 
-export const isSmtpReady = () => smtpAvailable;
+/**
+ * Reset client cache (primarily for tests)
+ */
+export const resetResendClient = () => {
+  resendClient = null;
+};
+
+/**
+ * Set client instance (primarily for test mocking)
+ */
+export const setResendClient = (client) => {
+  resendClient = client;
+};
+
+
+/**
+ * Backward-compatible alias for existing callers (e.g. server.js startup warmup).
+ */
+export const getTransporter = () => getResendClient();
+
+/**
+ * Email ready status helper
+ */
+export const isEmailReady = () => Boolean(env.RESEND_API_KEY);
+export const isSmtpReady = isEmailReady;
+
