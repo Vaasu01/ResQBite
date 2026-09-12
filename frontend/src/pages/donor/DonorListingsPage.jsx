@@ -524,11 +524,11 @@ export default function DonorListingsPage() {
         title={actionModal.type === "confirm" ? "Confirm Claim" : "Reject Claim"}
         size="sm"
         footer={
-          <div className="flex items-center justify-end gap-2">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 w-full">
             <button
               type="button"
               onClick={() => setActionModal({ open: false, type: "", claimId: null, listingId: null })}
-              className="px-4 py-2 text-xs font-semibold text-[#1F2420] bg-white border border-[#E8E2D8] rounded-xl hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#1F2420] bg-white border border-[#E8E2D8] rounded-xl hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer text-center"
             >
               Cancel
             </button>
@@ -536,7 +536,7 @@ export default function DonorListingsPage() {
               type="button"
               onClick={handleClaimAction}
               disabled={actioning}
-              className={clsx("px-4 py-2 text-xs font-semibold text-white rounded-xl transition-all cursor-pointer disabled:opacity-60 shadow-xs", actionModal.type === "confirm" ? "bg-[#173D29] hover:bg-[#1E4631]" : "bg-[#A64D45] hover:bg-[#1E4631]")}
+              className={clsx("w-full sm:w-auto px-4 py-2 text-xs font-semibold text-white rounded-xl transition-all cursor-pointer disabled:opacity-60 shadow-xs text-center", actionModal.type === "confirm" ? "bg-[#173D29] hover:bg-[#1E4631]" : "bg-[#A64D45] hover:bg-[#1E4631]")}
             >
               {actioning ? "Processing..." : actionModal.type === "confirm" ? "Confirm" : "Reject"}
             </button>

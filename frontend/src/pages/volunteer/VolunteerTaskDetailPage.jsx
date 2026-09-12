@@ -1277,11 +1277,11 @@ export default function VolunteerTaskDetailPage() {
         title="Report Guidelines"
         size="sm"
         footer={
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 w-full">
             <button
               type="button"
               onClick={() => setReportNoticeModal(false)}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-dark-card text-[#1F2420] dark:text-dark-text border border-[#E8E2D8] dark:border-dark-border hover:bg-[#E5ECE7] hover:text-[#1E4631] transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-dark-card text-[#1F2420] dark:text-dark-text border border-[#E8E2D8] dark:border-dark-border hover:bg-[#E5ECE7] hover:text-[#1E4631] transition-all shadow-xs cursor-pointer text-center"
             >
               Cancel
             </button>
@@ -1291,7 +1291,7 @@ export default function VolunteerTaskDetailPage() {
                 setReportNoticeModal(false);
                 setReportFormModal(true);
               }}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white transition-all shadow-xs cursor-pointer text-center"
             >
               Continue to Report
             </button>
@@ -1320,11 +1320,11 @@ export default function VolunteerTaskDetailPage() {
         title={`Report: ${ngoData.name}`}
         size="md"
         footer={
-          <div className="flex items-center justify-end gap-2.5">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 w-full">
             <button
               type="button"
               onClick={() => { setReportFormModal(false); setReportError(""); }}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-dark-card text-[#1F2420] dark:text-dark-text border border-[#E8E2D8] dark:border-dark-border hover:bg-[#E5ECE7] hover:text-[#1E4631] transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-white dark:bg-dark-card text-[#1F2420] dark:text-dark-text border border-[#E8E2D8] dark:border-dark-border hover:bg-[#E5ECE7] hover:text-[#1E4631] transition-all shadow-xs cursor-pointer text-center"
             >
               Cancel
             </button>
@@ -1332,7 +1332,7 @@ export default function VolunteerTaskDetailPage() {
               form="report-ngo-form"
               type="submit"
               disabled={submittingReport}
-              className="px-4 py-2 text-xs font-semibold rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white transition-all shadow-xs cursor-pointer disabled:opacity-50"
+              className="w-full sm:w-auto px-4 py-2 text-xs font-semibold rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white transition-all shadow-xs cursor-pointer disabled:opacity-50 text-center"
             >
               {submittingReport ? "Submitting..." : "Submit Report"}
             </button>

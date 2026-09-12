@@ -444,11 +444,11 @@ function CreateListingContent() {
         title="🍱 Before You List Food"
         size="lg"
         footer={
-          <div className="flex items-center justify-end gap-3 w-full">
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 w-full">
             <button
               type="button"
               onClick={() => navigate("/donor/listings")}
-              className="px-5 py-2 rounded-[10px] bg-white border border-[#E8E2D8] text-[#1F2420] hover:bg-[#E5ECE7] hover:text-[#1E4631] text-xs font-semibold transition-all shadow-xs cursor-pointer"
+              className="w-full sm:w-auto px-5 py-2 rounded-[10px] bg-white border border-[#E8E2D8] text-[#1F2420] hover:bg-[#E5ECE7] hover:text-[#1E4631] text-xs font-semibold transition-all shadow-xs cursor-pointer text-center"
             >
               Cancel
             </button>
@@ -457,7 +457,7 @@ function CreateListingContent() {
               disabled={!agreedDisclaimer}
               onClick={() => setShowDisclaimerModal(false)}
               className={clsx(
-                "px-5 py-2 rounded-[10px] text-xs font-semibold transition-all shadow-xs cursor-pointer",
+                "w-full sm:w-auto px-5 py-2 rounded-[10px] text-xs font-semibold transition-all shadow-xs cursor-pointer text-center",
                 agreedDisclaimer
                   ? "bg-[#173D29] hover:bg-[#1E4631] text-white"
                   : "bg-[#E8E3DC] text-[#756F67] cursor-not-allowed"
