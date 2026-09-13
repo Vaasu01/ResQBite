@@ -340,7 +340,7 @@ function CreateListingContent() {
               value={coords}
               onChange={handleMapLocationChange}
               donorName={donorName}
-              height="220px sm:h-[260px]"
+              height="280px"
             />
 
             <div className="pt-2 space-y-4">

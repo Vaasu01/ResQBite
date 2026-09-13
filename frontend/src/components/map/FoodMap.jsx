@@ -193,8 +193,15 @@ function NativeFoodMap({
     );
   }
 
+  const validHeight = (typeof height === "string" && /^\d+(?:px|rem|vh|%)$|^calc\(.+\)$/.test(height.trim()))
+    ? height.trim()
+    : undefined;
+
   return (
-    <div style={{ height: typeof height === 'string' ? height : '400px', width: "100%", position: "relative" }} className="w-full h-[250px] sm:h-[350px] md:h-[500px] rounded-2xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs z-0">
+    <div
+      style={{ ...(validHeight ? { height: validHeight } : {}), width: "100%", position: "relative" }}
+      className="w-full min-h-[250px] h-[250px] sm:h-[350px] md:h-[500px] rounded-2xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs z-0"
+    >
       {!isLoaded ? (
         <div className="w-full h-full bg-gray-100 dark:bg-dark-surface flex items-center justify-center text-xs text-gray-500">
           <ArrowPathIcon className="w-5 h-5 animate-spin mr-2" /> Loading Google Maps…

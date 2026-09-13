@@ -302,7 +302,7 @@ export default function RegisterPage() {
                 <div className="space-y-4 border-t border-b border-[#E8E2D8] dark:border-dark-border py-4 my-2">
                   <Input id="organizationName" label="Recipient / Organization Name *" required placeholder="Hope Shelter Foundation" error={errors.organizationName?.message} {...register("organizationName")} />
                   <Input id="beneficiaryCapacity" label="Daily Beneficiary Capacity *" type="number" min="1" placeholder="e.g. 50" error={errors.beneficiaryCapacity?.message} {...register("beneficiaryCapacity")} />
-                  <LocationPickerMap value={coords} onChange={handleMapLocationChange} donorName={ngoName} height="250px sm:h-[280px]" />
+                  <LocationPickerMap value={coords} onChange={handleMapLocationChange} donorName={ngoName} height="280px" />
                   <Input label="Street Address *" placeholder="Shelter #4, Kuvempunagar Main Rd" error={errors.street?.message} {...register("street")} />
                   <Input label="Landmark (Optional)" placeholder="Near Bus Stop" error={errors.landmark?.message} {...register("landmark")} />
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

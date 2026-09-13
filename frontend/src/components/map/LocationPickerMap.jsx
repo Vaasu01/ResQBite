@@ -199,6 +199,10 @@ export function LocationPickerMap({
     );
   }
 
+  const validHeight = (typeof height === "string" && /^\d+(?:px|rem|vh|%)$|^calc\(.+\)$/.test(height.trim()))
+    ? height.trim()
+    : "280px";
+
   return (
     <ErrorBoundary>
       <div className="space-y-2.5">
@@ -223,8 +227,11 @@ export function LocationPickerMap({
         </div>
 
         {/* Google Map Container */}
-        <div style={{ height: height || "260px" }} className="rounded-xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs relative z-0">
-          {locating && !position?.lat ? (
+        <div
+          style={{ height: validHeight, minHeight: "260px" }}
+          className="w-full min-h-[260px] h-[260px] sm:h-[300px] rounded-xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs relative z-0"
+        >
+          {locating && !position?.lat && !value?.lat ? (
             <div className="w-full h-full bg-[#FAF7F2] dark:bg-dark-surface flex flex-col items-center justify-center p-6 text-center">
               <div className="text-3xl sm:text-4xl mb-2 select-none">🛰️</div>
               <h3 className="text-base font-semibold text-[#1F2420] dark:text-dark-text mb-1">
@@ -234,7 +241,7 @@ export function LocationPickerMap({
                 Detecting your current location to display the map.
               </p>
             </div>
-          ) : !hasGps && !position?.lat ? (
+          ) : !hasGps && !position?.lat && !value?.lat ? (
             <div className="w-full h-full bg-[#FAF7F2] dark:bg-dark-surface flex flex-col items-center justify-center p-6 text-center">
               <div className="text-3xl sm:text-4xl mb-2 select-none">📍</div>
               <h3 className="text-base font-semibold text-[#1F2420] dark:text-dark-text mb-1">
@@ -258,7 +265,7 @@ export function LocationPickerMap({
             </div>
           ) : (
             <GoogleMap
-              mapContainerStyle={{ width: "100%", height: "100%" }}
+              mapContainerStyle={{ width: "100%", height: "100%", minHeight: "260px" }}
               center={position || defaultCenter}
               zoom={position ? 15 : 12}
               onClick={onMapClick}
