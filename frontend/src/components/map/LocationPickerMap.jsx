@@ -19,7 +19,7 @@ export function LocationPickerMap({
   const [displayAddress, setDisplayAddress] = useState("");
   const [loading, setLoading] = useState(false);
   const [locating, setLocating] = useState(false);
-  const [hasGps, setHasGps] = useState(false);
+  const [hasGps, setHasGps] = useState(Boolean(value?.lat && value?.lng));
   const [geoError, setGeoError] = useState("");
   const [infoOpen, setInfoOpen] = useState(true);
 
@@ -145,12 +145,12 @@ export function LocationPickerMap({
         () => {
           if (!isMounted) return;
           setLocating(false);
-          setHasGps(false);
+          setHasGps(Boolean(value?.lat && value?.lng));
         },
-        { timeout: 8000, enableHighAccuracy: true }
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 15000 }
       );
     } else {
-      setHasGps(false);
+      setHasGps(Boolean(value?.lat && value?.lng));
     }
 
     return () => {
@@ -173,9 +173,9 @@ export function LocationPickerMap({
       },
       () => {
         setLocating(false);
-        setHasGps(false);
+        setHasGps(Boolean(position?.lat || (value?.lat && value?.lng)));
       },
-      { timeout: 8000, enableHighAccuracy: true }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 }
     );
   };
 
@@ -224,15 +224,33 @@ export function LocationPickerMap({
 
         {/* Google Map Container */}
         <div style={{ height: height || "260px" }} className="rounded-xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs relative z-0">
-          {!hasGps ? (
+          {locating && !position?.lat ? (
+            <div className="w-full h-full bg-[#FAF7F2] dark:bg-dark-surface flex flex-col items-center justify-center p-6 text-center">
+              <div className="text-3xl sm:text-4xl mb-2 select-none">🛰️</div>
+              <h3 className="text-base font-semibold text-[#1F2420] dark:text-dark-text mb-1">
+                Acquiring location...
+              </h3>
+              <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted max-w-sm leading-relaxed font-medium">
+                Detecting your current location to display the map.
+              </p>
+            </div>
+          ) : !hasGps && !position?.lat ? (
             <div className="w-full h-full bg-[#FAF7F2] dark:bg-dark-surface flex flex-col items-center justify-center p-6 text-center">
               <div className="text-3xl sm:text-4xl mb-2 select-none">📍</div>
               <h3 className="text-base font-semibold text-[#1F2420] dark:text-dark-text mb-1">
                 GPS required
               </h3>
-              <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted max-w-sm leading-relaxed font-medium">
+              <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted max-w-sm leading-relaxed mb-4 font-medium">
                 Turn on your device location to view the map.
               </p>
+              <button
+                type="button"
+                onClick={handleUseCurrentLocation}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+              >
+                <MapPinIcon className="w-4 h-4" />
+                <span>Turn on GPS</span>
+              </button>
             </div>
           ) : !isLoaded ? (
             <div className="w-full h-full bg-[#FAF7F2] dark:bg-dark-surface flex items-center justify-center text-xs text-[#756F67]">

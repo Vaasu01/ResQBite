@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { GoogleMap, MarkerF, CircleF, InfoWindowF } from "@react-google-maps/api";
 import { useMap, GOOGLE_MAPS_DARK_STYLE } from "@contexts/MapContext.jsx";
 import { ErrorBoundary } from "@components/ui/ErrorBoundary.jsx";
@@ -47,15 +47,10 @@ function NativeFoodMap({
   const { isLoaded, loadError } = useMap();
   const [mapRef, setMapRef] = useState(null);
   const [activeWindowId, setActiveWindowId] = useState(null);
+  const hasFittedRef = useRef(false);
+  const userInteractedRef = useRef(false);
 
   const isDarkMode = typeof document !== "undefined" && document.documentElement.classList.contains("dark");
-
-  const handleMapLoad = useCallback((map) => {
-    setMapRef(map);
-    if (typeof window !== "undefined" && window.google?.maps?.event) {
-      window.google.maps.event.trigger(map, "resize");
-    }
-  }, []);
 
   // Process raw listings, extract valid coordinates, and filter by radiusKm
   const processedListings = useMemo(() => {
@@ -99,9 +94,10 @@ function NativeFoodMap({
         };
       })
       .filter(Boolean);
-  }, [listings, radiusKm, userLocation]);
+  }, [listings, radiusKm, userLocation?.lat, userLocation?.lng]);
 
   // Determine initial map center safely
+  const initialCenterRef = useRef(null);
   const mapCenter = useMemo(() => {
     if (Array.isArray(center) && center.length === 2 && center[0] && center[1]) {
       return { lat: Number(center[0]), lng: Number(center[1]) };
@@ -109,14 +105,18 @@ function NativeFoodMap({
     if (center?.lat && center?.lng) {
       return { lat: Number(center.lat), lng: Number(center.lng) };
     }
+    if (initialCenterRef.current) {
+      return initialCenterRef.current;
+    }
     if (userLocation?.lat && userLocation?.lng) {
-      return { lat: Number(userLocation.lat), lng: Number(userLocation.lng) };
+      initialCenterRef.current = { lat: Number(userLocation.lat), lng: Number(userLocation.lng) };
+      return initialCenterRef.current;
     }
     if (processedListings.length > 0 && processedListings[0].mapPos) {
       return processedListings[0].mapPos;
     }
     return { lat: 20.5937, lng: 78.9629 };
-  }, [center, userLocation, processedListings]);
+  }, [center, processedListings]);
 
   const handleMarkerClick = useCallback((listing) => {
     setActiveWindowId(listing._id);
@@ -125,9 +125,10 @@ function NativeFoodMap({
     }
   }, [onListingClick]);
 
-  // Auto-recenter and fit bounds over all markers and the 15km radius circle
-  const fitMapToBounds = useCallback(() => {
-    if (!mapRef || typeof window === "undefined" || !window.google?.maps) return;
+  // Auto-recenter and fit bounds over all markers and the radius circle
+  const fitMapToBounds = useCallback((mapInstance) => {
+    const targetMap = mapInstance || mapRef;
+    if (!targetMap || typeof window === "undefined" || !window.google?.maps) return;
     const bounds = new window.google.maps.LatLngBounds();
 
     let count = 0;
@@ -138,7 +139,7 @@ function NativeFoodMap({
       bounds.extend({ lat: centerLat, lng: centerLng });
       count++;
 
-      // Include cardinal boundary points for radiusKm to perfectly frame the 15km circle
+      // Include cardinal boundary points for radiusKm to perfectly frame the circle
       if (radiusKm && radiusKm > 0) {
         const radLat = radiusKm / 111;
         const radLng = radiusKm / (111 * Math.cos((centerLat * Math.PI) / 180) || 1);
@@ -158,13 +159,31 @@ function NativeFoodMap({
     });
 
     if (count > 0) {
-      mapRef.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 });
+      targetMap.fitBounds(bounds, { top: 40, right: 40, bottom: 40, left: 40 });
+      hasFittedRef.current = true;
     }
-  }, [mapRef, userLocation, mapCenter, radiusKm, extraMarkers, processedListings]);
+  }, [mapRef, userLocation?.lat, userLocation?.lng, mapCenter?.lat, mapCenter?.lng, radiusKm, extraMarkers, processedListings]);
 
-  useEffect(() => {
-    fitMapToBounds();
+  const handleMapLoad = useCallback((map) => {
+    setMapRef(map);
+    if (!hasFittedRef.current) {
+      fitMapToBounds(map);
+    }
+    if (typeof window !== "undefined" && window.google?.maps?.event) {
+      window.google.maps.event.trigger(map, "resize");
+    }
   }, [fitMapToBounds]);
+
+  // Only auto-fit bounds on initial mount or when listings first load, NOT on every live GPS tick
+  const prevListingsCountRef = useRef(0);
+  useEffect(() => {
+    if (!mapRef || userInteractedRef.current) return;
+    const currentCount = processedListings.length;
+    if (!hasFittedRef.current || (prevListingsCountRef.current === 0 && currentCount > 0)) {
+      fitMapToBounds(mapRef);
+      prevListingsCountRef.current = currentCount;
+    }
+  }, [mapRef, processedListings.length, fitMapToBounds]);
 
   if (loadError) {
     return (
@@ -186,6 +205,7 @@ function NativeFoodMap({
           center={mapCenter}
           zoom={zoom}
           onLoad={handleMapLoad}
+          onDragStart={() => { userInteractedRef.current = true; }}
           options={{
             styles: isDarkMode ? GOOGLE_MAPS_DARK_STYLE : [],
             fullscreenControl: false,

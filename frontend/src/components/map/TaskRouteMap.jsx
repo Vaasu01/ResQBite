@@ -125,27 +125,63 @@ export function TaskRouteMap({
   const hasV = vLat != null && !isNaN(vLat) && vLng != null && !isNaN(vLng) && !isTerminal;
 
   // ── Map centre ────────────────────────────────────────────────────────────
+  // Stable center based on fixed task endpoints — live volunteer position excluded
+  // so live GPS updates never cause @react-google-maps/api to call setCenter()
   const mapCenter = useMemo(() => {
     if (hasP && hasD) return { lat: (pLat + dLat) / 2, lng: (pLng + dLng) / 2 };
     if (hasP)  return { lat: pLat, lng: pLng };
     if (hasD)  return { lat: dLat, lng: dLng };
-    if (hasV)  return { lat: vLat, lng: vLng };
+    if (hasRI) return { lat: riLat, lng: riLng };
     return DEFAULT_MAP_CENTER;
-  }, [hasP, pLat, pLng, hasD, dLat, dLng, hasV, vLat, vLng]);
+  }, [hasP, pLat, pLng, hasD, dLat, dLng, hasRI, riLat, riLng]);
 
-  const onMapLoad = useCallback((m) => setMapRef(m), []);
+  const hasFittedRef = useRef(false);
+  const hasFittedRouteRef = useRef(false);
+  const userInteractedRef = useRef(false);
 
-  // ── Fit bounds ────────────────────────────────────────────────────────────
-  useEffect(() => {
-    if (!mapRef || !window.google?.maps) return;
+  // Reset flags if task endpoints change
+  const routeKey = `${pLat},${pLng}|${dLat},${dLng}`;
+  const prevRouteKeyRef = useRef(routeKey);
+  if (prevRouteKeyRef.current !== routeKey) {
+    prevRouteKeyRef.current = routeKey;
+    hasFittedRef.current = false;
+    hasFittedRouteRef.current = false;
+    userInteractedRef.current = false;
+  }
+
+  const fitBoundsToRoute = useCallback((mapInstance, paths = solidPaths) => {
+    const targetMap = mapInstance || mapRef;
+    if (!targetMap || !window.google?.maps) return;
     const b = new window.google.maps.LatLngBounds();
     let n = 0;
     if (hasP) { b.extend({ lat: pLat, lng: pLng }); n++; }
     if (hasD) { b.extend({ lat: dLat, lng: dLng }); n++; }
-    if (hasV) { b.extend({ lat: vLat, lng: vLng }); n++; }
-    solidPaths.forEach((seg) => seg.forEach((pt) => { b.extend(pt); n++; }));
-    if (n > 0) mapRef.fitBounds(b, { top: 60, right: 60, bottom: 60, left: 60 });
-  }, [mapRef, hasP, pLat, pLng, hasD, dLat, dLng, hasV, vLat, vLng, solidPaths]);
+    if (hasRI) { b.extend({ lat: riLat, lng: riLng }); n++; }
+    paths.forEach((seg) => seg.forEach((pt) => { b.extend(pt); n++; }));
+    if (n > 0) {
+      targetMap.fitBounds(b, { top: 60, right: 60, bottom: 60, left: 60 });
+      hasFittedRef.current = true;
+    }
+  }, [mapRef, hasP, pLat, pLng, hasD, dLat, dLng, hasRI, riLat, riLng, solidPaths]);
+
+  // Fit bounds immediately on map load to avoid flash at zoom 13 before jumping
+  const onMapLoad = useCallback((m) => {
+    setMapRef(m);
+    if (!hasFittedRef.current) {
+      fitBoundsToRoute(m);
+    }
+  }, [fitBoundsToRoute]);
+
+  // ── Fit bounds once when the polyline route geometry is computed ───────────
+  // Note: live volunteer coords (vLat, vLng) are deliberately excluded.
+  // When volunteer moves, only their pin moves — map camera and zoom are preserved.
+  useEffect(() => {
+    if (!mapRef || !window.google?.maps || userInteractedRef.current) return;
+    if (solidPaths.length > 0 && !hasFittedRouteRef.current) {
+      fitBoundsToRoute(mapRef, solidPaths);
+      hasFittedRouteRef.current = true;
+    }
+  }, [mapRef, solidPaths, fitBoundsToRoute]);
 
   // ── Waypoints for routing ─────────────────────────────────────────────────
   // The route is FROZEN at acceptance time and never changes.
@@ -354,6 +390,7 @@ export function TaskRouteMap({
             center={mapCenter}
             zoom={13}
             onLoad={onMapLoad}
+            onDragStart={() => { userInteractedRef.current = true; }}
             options={{
               styles:            isDark ? GOOGLE_MAPS_DARK_STYLE : [],
               fullscreenControl: false,
