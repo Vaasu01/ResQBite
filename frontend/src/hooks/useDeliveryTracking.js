@@ -86,7 +86,7 @@ export function useDeliveryTracking(claim, onClaimUpdate) {
 
     watchIdRef.current = navigator.geolocation.watchPosition(handleSuccess, handleError, {
       enableHighAccuracy: true,
-      timeout: 10000,
+      timeout: 20000,
       maximumAge: 2000,
     });
 

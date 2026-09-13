@@ -50,7 +50,7 @@ export default function VolunteerTaskDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user } = useAuth();
-  const { coords, getLocation, isGpsAvailable } = useGeolocation();
+  const { coords, getLocation, isGpsAvailable, loading: geoLoading } = useGeolocation();
   const [claim, setClaim] = useState(null);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState("");
@@ -155,7 +155,8 @@ export default function VolunteerTaskDetailPage() {
   const handleSelfAssign = async () => {
     setActioning(true);
     try {
-      const initialLocation = coords?.lat && coords?.lng ? { lat: coords.lat, lng: coords.lng } : null;
+      const isAccurate = !coords?.accuracy || coords.accuracy <= 1000;
+      const initialLocation = isAccurate && coords?.lat && coords?.lng ? { lat: coords.lat, lng: coords.lng } : null;
 
       // Calculate acceptance-time distance: agent GPS → pickup → drop-off
       // This becomes the frozen totalTripDistance stored on the claim.
@@ -330,11 +331,12 @@ export default function VolunteerTaskDetailPage() {
       if (claim?._id && claimIsAssigned && !claim?.initialCalculationDone) {
         try {
           const c = coordsRef.current;
+          const isAccurate = !c?.accuracy || c.accuracy <= 1000;
           const stipend = STIPEND_BASE + Math.round(dist * STIPEND_PER_KM);
           await claimService.lockTrip(claim._id, {
             totalTripDistance: dist,
             stipendAmount: stipend,
-            initialLocation: c?.lat && c?.lng ? { lat: c.lat, lng: c.lng } : null,
+            initialLocation: isAccurate && c?.lat && c?.lng ? { lat: c.lat, lng: c.lng } : null,
           });
         } catch (_) {}
       }
@@ -851,25 +853,37 @@ export default function VolunteerTaskDetailPage() {
           </div>
         </div>
         <div className="p-3">
+          {/* Low accuracy GPS alert */}
+          {user?.role === "volunteer" && isGpsAvailable && coords?.accuracy > 500 && (
+            <div className="flex items-center gap-2 p-3 mb-3 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl text-xs text-amber-800 dark:text-amber-300 font-medium">
+              <ExclamationTriangleIcon className="w-4 h-4 flex-shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                Low accuracy network location detected (±{coords.accuracy}m). Please step outdoors or enable high-precision GPS on your phone.
+              </span>
+            </div>
+          )}
+
           <div className="rounded-xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border">
             <ErrorBoundary>
               {user?.role === "volunteer" && !isGpsAvailable ? (
                 <div className="flex flex-col items-center justify-center p-8 min-h-[380px] text-center bg-[#FAF7F2] dark:bg-dark-surface rounded-xl">
-                  <div className="text-4xl mb-3 select-none">📍</div>
+                  <div className="text-4xl mb-3 select-none">{geoLoading ? "🛰️" : "📍"}</div>
                   <h3 className="text-base font-semibold text-[#1F2420] dark:text-dark-text mb-1">
-                    GPS required
+                    {geoLoading ? "Acquiring GPS location..." : "GPS required"}
                   </h3>
                   <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted max-w-sm leading-relaxed mb-5 font-medium">
-                    Turn on your device location to continue.
+                    {geoLoading ? "Finding your current position to display the delivery route." : "Turn on your device location to continue."}
                   </p>
-                  <button
-                    type="button"
-                    onClick={() => getLocation()}
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
-                  >
-                    <MapPinIcon className="w-4 h-4" />
-                    <span>Turn on GPS</span>
-                  </button>
+                  {!geoLoading && (
+                    <button
+                      type="button"
+                      onClick={() => getLocation()}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white text-xs font-semibold shadow-xs transition-all cursor-pointer"
+                    >
+                      <MapPinIcon className="w-4 h-4" />
+                      <span>Turn on GPS</span>
+                    </button>
+                  )}
                 </div>
               ) : pickupData?.lat && pickupData?.lng && ngoData?.lat && ngoData?.lng ? (
                 <TaskRouteMap

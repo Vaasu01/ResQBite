@@ -7,7 +7,11 @@ export const useGeolocation = (watch = true) => {
   const [isGpsAvailable, setIsGpsAvailable] = useState(false);
 
   const handleSuccess = useCallback((pos) => {
-    setCoords({ lat: pos.coords.latitude, lng: pos.coords.longitude });
+    setCoords({
+      lat: pos.coords.latitude,
+      lng: pos.coords.longitude,
+      accuracy: Math.round(pos.coords.accuracy || 0),
+    });
     setIsGpsAvailable(true);
     setError(null);
     setLoading(false);
@@ -36,7 +40,7 @@ export const useGeolocation = (watch = true) => {
     navigator.geolocation.getCurrentPosition(
       handleSuccess,
       (err) => handleError(err),
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 }
     );
   }, [handleSuccess, handleError]);
 
@@ -51,7 +55,7 @@ export const useGeolocation = (watch = true) => {
       watchId = navigator.geolocation.watchPosition(
         handleSuccess,
         (err) => handleError(err, false),
-        { enableHighAccuracy: true, timeout: 15000, maximumAge: 1000 }
+        { enableHighAccuracy: true, timeout: 20000, maximumAge: 1000 }
       );
     }
 
