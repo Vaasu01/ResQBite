@@ -21,6 +21,7 @@ import { MapPinIcon, ClockIcon, ArrowRightIcon } from "@heroicons/react/24/outli
 import { formatDistanceToNow } from "date-fns";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
 import { Alert } from "@components/ui/Alert.jsx";
 
 const claimSchema = z.object({
