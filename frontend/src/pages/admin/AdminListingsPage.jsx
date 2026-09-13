@@ -69,21 +69,21 @@ export default function AdminListingsPage() {
           onDismiss={() => setPageError("")}
         />
       )}
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold text-gray-900">Food Listings</h1>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <h1 className="text-xl sm:text-2xl font-bold text-gray-900">Food Listings</h1>
         <span className="text-sm text-gray-500">{total} total</span>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3">
         <Input
           placeholder="Search title..."
           value={search}
           onChange={(e) => { setSearch(e.target.value); goToPage(1); }}
           leftIcon={<MagnifyingGlassIcon className="w-4 h-4" />}
-          className="w-64"
+          className="w-full sm:w-64"
         />
-        <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }} className="w-40" placeholder="All Statuses">
+        <Select value={statusFilter} onChange={(e) => { setStatusFilter(e.target.value); goToPage(1); }} className="w-full sm:w-40" placeholder="All Statuses">
           <option value="available">Available</option>
           <option value="claimed">Claimed</option>
           <option value="picked_up">Picked Up</option>
@@ -91,7 +91,7 @@ export default function AdminListingsPage() {
           <option value="expired">Expired</option>
           <option value="cancelled">Cancelled</option>
         </Select>
-        <Select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); goToPage(1); }} className="w-40" placeholder="All Categories">
+        <Select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); goToPage(1); }} className="w-full sm:w-40" placeholder="All Categories">
           <option value="cooked_meal">Cooked Meal</option>
           <option value="bakery">Bakery</option>
           <option value="produce">Produce</option>

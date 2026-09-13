@@ -236,9 +236,9 @@ export default function VolunteerDashboard() {
         />
       )}
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight leading-tight">
+          <h1 className="font-serif text-xl sm:text-2xl lg:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight leading-tight">
             Welcome, {user?.name}
           </h1>
           <p className="text-sm sm:text-base text-[#756F67] dark:text-dark-muted mt-1 font-medium">
@@ -246,7 +246,7 @@ export default function VolunteerDashboard() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto">
           <Link to="/volunteer/map">
             <button
               type="button"
@@ -363,7 +363,7 @@ export default function VolunteerDashboard() {
       {/* Available Tasks Near You Cards Grid */}
       <div className="space-y-4">
         <div className="flex items-center justify-between gap-3 flex-wrap">
-          <h2 className="font-serif text-xl font-semibold text-[#1F2420] dark:text-dark-text">
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F2420] dark:text-dark-text">
             Available Tasks
           </h2>
           <Link

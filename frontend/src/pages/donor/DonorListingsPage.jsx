@@ -227,7 +227,7 @@ export default function DonorListingsPage() {
         />
       )}
       {/* Header */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             My Food Listings
@@ -236,7 +236,7 @@ export default function DonorListingsPage() {
             Manage your surplus food listings, monitor active claims, and post new surplus meals.
           </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
           <span className="text-xs font-semibold text-[#756F67] dark:text-dark-muted bg-white dark:bg-dark-surface px-3 py-1.5 rounded-xl border border-[#E8E2D8] dark:border-dark-border shadow-xs">
             {totalFiltered} {currentTabLabel}
           </span>
@@ -253,8 +253,8 @@ export default function DonorListingsPage() {
       </div>
 
       {/* Tabs & Search Bar Row */}
-      <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#EEEAE3] dark:border-dark-border pb-3">
+        <div className="flex items-center gap-2 overflow-x-auto max-w-full pb-1 sm:pb-0">
           {[
             { key: "", label: "All Listings" },
             { key: "available", label: "Available" },
@@ -395,11 +395,11 @@ export default function DonorListingsPage() {
 
                   {/* Card Actions Footer */}
                   <div className="p-3 bg-[#FAF7F2] dark:bg-dark-surface border-t border-[#EEEAE3] dark:border-dark-border flex items-center justify-between gap-1.5 flex-wrap">
-                    <div className="flex items-center gap-1.5">
-                      <Link to={`/donor/listings/${l._id}`}>
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0">
+                      <Link to={`/donor/listings/${l._id}`} className="flex-1 sm:flex-none">
                         <button
                           type="button"
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#E8E2D8] text-[#1F2420] text-xs font-semibold hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
+                          className="w-full inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#E8E2D8] text-[#1F2420] text-xs font-semibold hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
                         >
                           <EyeIcon className="w-3.5 h-3.5 text-[#756F67]" />
                           View
@@ -407,12 +407,12 @@ export default function DonorListingsPage() {
                       </Link>
                     </div>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1.5 flex-1 min-w-0 justify-end">
                       {l.status === "available" && l.effectiveStatus === "available" && !l.hasClaim && (!l.expiresAt || new Date(l.expiresAt) > new Date()) && (
                         <button
                           type="button"
                           onClick={() => setCancelModal({ open: true, id: l._id })}
-                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#A64D45]/40 text-[#A64D45] text-xs font-semibold hover:bg-[#A64D45] hover:text-white transition-all cursor-pointer shadow-xs"
+                          className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-white border border-[#A64D45]/40 text-[#A64D45] text-xs font-semibold hover:bg-[#A64D45] hover:text-white transition-all cursor-pointer shadow-xs"
                         >
                           Cancel
                         </button>
@@ -443,10 +443,10 @@ export default function DonorListingsPage() {
                               {formatDistanceToNow(new Date(claim.createdAt), { addSuffix: true })}
                             </p>
                           </div>
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 flex-wrap">
                             <StatusBadge status={claim.status} />
                             {claim.status === "pending" && (
-                              <>
+                              <div className="flex items-center gap-2 flex-wrap">
                                 <button
                                   type="button"
                                   onClick={() => {
@@ -469,7 +469,7 @@ export default function DonorListingsPage() {
                                   <XCircleIcon className="w-3.5 h-3.5" />
                                   Reject
                                 </button>
-                              </>
+                              </div>
                             )}
                           </div>
                         </div>

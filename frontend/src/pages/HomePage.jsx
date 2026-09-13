@@ -254,40 +254,40 @@ export default function HomePage() {
               </div>
 
               {/* Main Headline */}
-              <h1 className="font-serif text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.12] drop-shadow-sm">
+              <h1 className="font-serif text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-bold tracking-tight text-white leading-[1.12] drop-shadow-sm">
                 Good Food <br />
                 Should Feed People, <br />
                 <span className="text-[#F2C94C]">Not Landfills</span>
               </h1>
 
               {/* Supporting Description */}
-              <p className="text-base sm:text-xl text-[#E5ECE7]/90 font-normal max-w-2xl leading-relaxed font-sans">
+              <p className="text-sm sm:text-base md:text-xl text-[#E5ECE7]/90 font-normal max-w-2xl leading-relaxed font-sans">
                 ResQBite connects surplus food donors, verified Recipients, and dedicated delivery agents to eliminate food waste and deliver fresh meals where needed most.
               </p>
 
               {/* CTA Action Buttons */}
-              <div className="pt-3 flex flex-wrap items-center gap-4">
+              <div className="pt-3 flex flex-col sm:flex-row flex-wrap items-center gap-3 sm:gap-4">
                 {user ? (
                   <RouterLink
                     to={dashboardPath}
-                    className="inline-flex items-center gap-2.5 px-7 py-4 rounded-xl bg-[#C96F4A] hover:bg-[#B55F3B] text-white text-base font-semibold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl bg-[#C96F4A] hover:bg-[#B55F3B] text-white text-sm sm:text-base font-semibold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer w-full sm:w-auto"
                   >
                     <span>Go to My Dashboard</span>
-                    <ArrowRightIcon className="w-5 h-5" />
+                    <ArrowRightIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </RouterLink>
                 ) : (
                   <RouterLink
                     to="/register"
-                    className="inline-flex items-center gap-2.5 px-7 py-4 rounded-xl bg-[#C96F4A] hover:bg-[#B55F3B] text-white text-base font-semibold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer"
+                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl bg-[#C96F4A] hover:bg-[#B55F3B] text-white text-sm sm:text-base font-semibold transition-all shadow-lg hover:shadow-xl hover:-translate-y-0.5 cursor-pointer w-full sm:w-auto"
                   >
                     <span>Join ResQBite Now</span>
-                    <ArrowRightIcon className="w-5 h-5" />
+                    <ArrowRightIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                   </RouterLink>
                 )}
 
                 <button
                   onClick={() => scrollToSection("how-it-works")}
-                  className="inline-flex items-center gap-2 px-7 py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-md text-base font-semibold transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:px-7 sm:py-4 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/30 backdrop-blur-md text-sm sm:text-base font-semibold transition-all cursor-pointer w-full sm:w-auto"
                 >
                   <span>Learn More</span>
                   <ChevronDownIcon className="w-4 h-4" />
@@ -295,17 +295,17 @@ export default function HomePage() {
               </div>
 
               {/* Trust Badges */}
-              <div className="pt-6 flex flex-wrap items-center gap-6 text-xs font-medium text-[#E5ECE7]/80">
+              <div className="pt-6 flex flex-wrap items-center gap-4 sm:gap-6 text-[11px] sm:text-xs font-medium text-[#E5ECE7]/80">
                 <div className="flex items-center gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-[#F2C94C]" />
+                  <CheckCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F2C94C]" />
                   <span>OTP Verified Handoffs</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-[#F2C94C]" />
+                  <CheckCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F2C94C]" />
                   <span>Razorpay Standard Checkout</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <CheckCircleIcon className="w-4 h-4 text-[#F2C94C]" />
+                  <CheckCircleIcon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F2C94C]" />
                   <span>Real-Time Hyperlocal Map</span>
                 </div>
               </div>

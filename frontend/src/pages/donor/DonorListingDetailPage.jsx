@@ -149,22 +149,22 @@ export default function DonorListingDetailPage() {
         </button>
 
         {/* Top-Right Action Buttons */}
-        <div className="flex items-center gap-2.5 flex-wrap sm:self-start">
+        <div className="flex items-center gap-2.5 flex-wrap sm:self-start w-full sm:w-auto justify-end">
           {listing.images?.length > 0 && (
             <button
               type="button"
               onClick={() => setPhotosModalOpen(true)}
-              className="inline-flex items-center justify-center bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] font-semibold px-4 h-[42px] rounded-xl shadow-xs text-xs transition-all cursor-pointer"
+              className="inline-flex items-center justify-center bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] font-semibold px-4 h-[42px] rounded-xl shadow-xs text-xs transition-all cursor-pointer flex-1 sm:flex-none"
             >
               <span>Photos</span>
             </button>
           )}
 
           {activeClaim && activeClaim._id && (
-            <Link to={`/donor/claims/${activeClaim._id}`}>
+            <Link to={`/donor/claims/${activeClaim._id}`} className="flex-1 sm:flex-none">
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-1.5 bg-[#173D29] hover:bg-[#1E4631] text-white font-semibold px-4 h-[42px] rounded-xl shadow-xs text-xs transition-all cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-1.5 bg-[#173D29] hover:bg-[#1E4631] text-white font-semibold px-4 h-[42px] rounded-xl shadow-xs text-xs transition-all cursor-pointer"
               >
                 <span>Track Claim</span>
                 <ArrowRightIcon className="w-3.5 h-3.5" />
@@ -176,7 +176,7 @@ export default function DonorListingDetailPage() {
             <button
               type="button"
               onClick={() => setCancelModal(true)}
-              className="inline-flex items-center justify-center bg-white dark:bg-dark-card border border-[#A64D45]/30 text-[#A64D45] hover:bg-[#A64D45]/10 font-semibold px-4 h-[42px] rounded-xl shadow-xs text-xs transition-all cursor-pointer"
+              className="inline-flex items-center justify-center bg-white dark:bg-dark-card border border-[#A64D45]/30 text-[#A64D45] hover:bg-[#A64D45]/10 font-semibold px-4 h-[42px] rounded-xl shadow-xs text-xs transition-all cursor-pointer flex-1 sm:flex-none"
             >
               <span>Cancel Listing</span>
             </button>

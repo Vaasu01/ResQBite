@@ -51,7 +51,7 @@ export const NotificationItem = ({ notification, onMarkRead, onDelete }) => {
               e.stopPropagation();
               onMarkRead?.(notification._id);
             }}
-            className="p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
+            className="p-2 sm:p-1.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900/20 rounded-lg transition-colors"
             title="Mark as read"
             aria-label="Mark as read"
           >
@@ -63,7 +63,7 @@ export const NotificationItem = ({ notification, onMarkRead, onDelete }) => {
             e.stopPropagation();
             onDelete?.(notification._id);
           }}
-          className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
+          className="p-2 sm:p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-colors opacity-0 group-hover:opacity-100"
           title="Remove notification"
           aria-label="Remove notification"
         >

@@ -180,8 +180,8 @@ function CreateListingContent() {
     <div className="max-w-[800px] mx-auto space-y-6 pb-12 animate-fade-up">
       {/* Page Header */}
       <div className="flex items-center justify-between flex-wrap gap-4">
-        <div>
-          <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
+        <div className="flex-1 min-w-0">
+          <h1 className="font-serif text-xl sm:text-2xl md:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             Post Surplus Food
           </h1>
           <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1">
@@ -213,9 +213,9 @@ function CreateListingContent() {
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-6" noValidate>
         {/* SECTION 1: Food Details */}
-        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-6 space-y-5">
+        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-            <h2 className="font-serif text-lg font-semibold text-[#1F2420] dark:text-dark-text">
+            <h2 className="font-serif text-base sm:text-lg font-semibold text-[#1F2420] dark:text-dark-text">
               Food Details
             </h2>
             <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5">
@@ -295,7 +295,7 @@ function CreateListingContent() {
               Select dietary classification for this food batch
             </p>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
             {[
               { id: "vegetarian", label: "Vegetarian" },
               { id: "non_vegetarian", label: "Non-Vegetarian" },
@@ -305,7 +305,7 @@ function CreateListingContent() {
               <label
                 key={option.id}
                 className={clsx(
-                  "flex items-center gap-3 h-[52px] px-3.5 rounded-xl border cursor-pointer transition-all",
+                  "flex items-center gap-2 sm:gap-3 h-[48px] sm:h-[52px] px-2.5 sm:px-3.5 rounded-xl border cursor-pointer transition-all",
                   dietaryType === option.id
                     ? "bg-[#E5ECE7] dark:bg-dark-surface border-2 border-[#173D29] text-[#1E4631] dark:text-dark-text font-semibold"
                     : "bg-[#FAF7F2] dark:bg-dark-surface border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text hover:border-[#173D29]/40"
@@ -317,9 +317,9 @@ function CreateListingContent() {
                   value={option.id}
                   checked={dietaryType === option.id}
                   onChange={() => setDietaryType(option.id)}
-                  className="w-4 h-4 accent-[#173D29] text-[#173D29] focus:ring-[#173D29]/20 cursor-pointer"
+                  className="w-3.5 h-3.5 sm:w-4 sm:h-4 accent-[#173D29] text-[#173D29] focus:ring-[#173D29]/20 cursor-pointer"
                 />
-                <span className="text-xs font-semibold">{option.label}</span>
+                <span className="text-[11px] sm:text-xs font-semibold">{option.label}</span>
               </label>
             ))}
           </div>
@@ -340,7 +340,7 @@ function CreateListingContent() {
               value={coords}
               onChange={handleMapLocationChange}
               donorName={donorName}
-              height="260px"
+              height="220px sm:h-[260px]"
             />
 
             <div className="pt-2 space-y-4">

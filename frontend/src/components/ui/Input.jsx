@@ -45,7 +45,7 @@ export const Input = forwardRef(
               error ? "border-[#A64D45] focus:border-[#A64D45] focus:ring-[#A64D45]/20" : "",
               leftIcon  ? "pl-10" : "px-3.5",
               rightIcon ? "pr-10" : "pr-3.5",
-              "py-2.5",
+              "py-2.5 sm:py-2.5",
               className
             )}
             aria-invalid={!!error}

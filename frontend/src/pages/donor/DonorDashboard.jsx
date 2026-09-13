@@ -118,7 +118,7 @@ export default function DonorDashboard() {
         )}
         {/* Header */}
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl lg:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
+          <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             Welcome back, {user?.organizationName || user?.name}
           </h1>
           <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
@@ -128,7 +128,7 @@ export default function DonorDashboard() {
 
         {/* Bank Onboarding Alert Banner */}
         {!hasBankDetails && (
-          <div className="bg-[#E5ECE7] dark:bg-dark-card border border-[#C2D4C8] dark:border-dark-border rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-4 flex-wrap shadow-xs">
+          <div className="bg-[#E5ECE7] dark:bg-dark-card border border-[#C2D4C8] dark:border-dark-border rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-xs">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-white dark:bg-dark-surface text-[#1E4631] flex items-center justify-center flex-shrink-0 border border-[#C2D4C8]">
                 <BanknotesIconOutline className="w-5 h-5" />
@@ -140,7 +140,7 @@ export default function DonorDashboard() {
                 </p>
               </div>
             </div>
-            <Button size="sm" onClick={() => setBankModalOpen(true)}>
+            <Button size="sm" onClick={() => setBankModalOpen(true)} className="w-full sm:w-auto">
               Provide Bank Details
             </Button>
           </div>
@@ -246,7 +246,7 @@ export default function DonorDashboard() {
             </div>
             <div className="divide-y divide-[#EEEAE3] dark:divide-dark-border">
               {pendingClaims.slice(0, 5).map((claim) => (
-                <div key={claim._id} className="flex items-center gap-4 px-5 py-3.5 hover:bg-white transition-colors flex-wrap">
+                <div key={claim._id} className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 px-5 py-3.5 hover:bg-white transition-colors">
                   <div className="flex-1 min-w-0">
                     <p className="text-xs sm:text-sm font-semibold text-[#1F2420] dark:text-dark-text truncate">
                       {claim.listingId?.title || "Food Listing"}
@@ -259,11 +259,11 @@ export default function DonorDashboard() {
                       <p className="text-xs text-[#756F67] dark:text-dark-muted italic mt-0.5 truncate">{claim.ngoNote}</p>
                     )}
                   </div>
-                  <div className="flex items-center gap-2 flex-shrink-0">
+                  <div className="flex items-center gap-2 flex-shrink-0 w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setActionModal({ open: true, type: "confirm", claimId: claim._id })}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-[#173D29] hover:bg-[#1E4631] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
                     >
                       <CheckCircleIcon className="w-3.5 h-3.5" />
                       Confirm
@@ -271,15 +271,15 @@ export default function DonorDashboard() {
                     <button
                       type="button"
                       onClick={() => setActionModal({ open: true, type: "reject", claimId: claim._id })}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[#A64D45] hover:bg-[#1E4631] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-xl bg-[#A64D45] hover:bg-[#1E4631] text-white text-xs font-semibold transition-all cursor-pointer shadow-xs"
                     >
                       <XCircleIcon className="w-3.5 h-3.5" />
                       Reject
                     </button>
-                    <Link to={`/donor/listings/${claim.listingId?._id || claim.listingId}`}>
+                    <Link to={`/donor/listings/${claim.listingId?._id || claim.listingId}`} className="flex-1 sm:flex-none">
                       <button
                         type="button"
-                        className="px-3 py-1.5 rounded-xl bg-white border border-[#E8E2D8] text-[#1F2420] hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] text-xs font-semibold transition-all cursor-pointer shadow-xs"
+                        className="w-full inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-white border border-[#E8E2D8] text-[#1F2420] hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] text-xs font-semibold transition-all cursor-pointer shadow-xs"
                       >
                         Details
                       </button>
@@ -294,7 +294,7 @@ export default function DonorDashboard() {
         {/* Available Food Listings (unclaimed) */}
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1F2420] dark:text-dark-text">
+            <h2 className="font-serif text-lg sm:text-xl lg:text-2xl font-semibold text-[#1F2420] dark:text-dark-text">
               Available Food Listings
             </h2>
             <Link to="/donor/listings" className="text-xs sm:text-sm text-[#1E4631] font-semibold hover:text-[#173D29] flex items-center gap-1 transition-colors">

@@ -96,8 +96,8 @@ export default function LoginPage() {
         </div>
 
         {/* Login Card */}
-        <div className="bg-white dark:bg-dark-card rounded-2xl shadow-xs border border-[#E8E2D8] dark:border-dark-border p-8 sm:p-10">
-          <h2 className="text-xl font-bold text-[#1F2420] dark:text-dark-text mb-6 tracking-tight">
+        <div className="bg-white dark:bg-dark-card rounded-2xl shadow-xs border border-[#E8E2D8] dark:border-dark-border p-6 sm:p-8 md:p-10">
+          <h2 className="text-lg sm:text-xl font-bold text-[#1F2420] dark:text-dark-text mb-4 sm:mb-6 tracking-tight">
             Sign in to your account
           </h2>
 

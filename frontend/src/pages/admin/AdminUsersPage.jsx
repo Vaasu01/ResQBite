@@ -134,9 +134,9 @@ export default function AdminUsersPage() {
       </div>
 
       {/* ── 2. Filter Bar (Role & Status tabs side-by-side) ──────────────── */}
-      <div className="flex items-center justify-between flex-wrap gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3">
         {/* Role Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
           {[
             { key: "", label: "All Roles" },
             { key: "donor", label: "Donors" },
@@ -160,7 +160,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1">
+        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
           {[
             { key: "", label: "All Statuses" },
             { key: "active", label: "Active" },
@@ -214,33 +214,143 @@ export default function AdminUsersPage() {
           {!users.length ? (
             <EmptyState icon="👤" title="No users found" description="Try adjusting your filters." />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-[#E8E2D8] dark:divide-dark-border text-xs">
-                <thead className="bg-[#FAF7F2] dark:bg-dark-surface/60">
-                  <tr>
-                    {["Name / Email", "Role", "Status", "Joined", "Flags", "Actions"].map((h) => (
-                      <th
-                        key={h}
-                        className="px-5 py-3.5 text-left text-[11px] font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider"
-                      >
-                        {h}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#EEEAE3] dark:divide-dark-border/60">
-                  {users.map((u) => {
-                    const st = statusConfig[u.status] || { dot: "bg-gray-400", text: "text-[#756F67]", label: u.status };
-                    return (
-                      <tr
-                        key={u._id}
-                        className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated/50 transition-colors"
-                      >
-                        {/* Name / Email */}
-                        <td className="px-5 py-3.5">
+            <>
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-[#E8E2D8] dark:divide-dark-border text-xs">
+                  <thead className="bg-[#FAF7F2] dark:bg-dark-surface/60">
+                    <tr>
+                      {["Name / Email", "Role", "Status", "Joined", "Flags", "Actions"].map((h) => (
+                        <th
+                          key={h}
+                          className="px-5 py-3.5 text-left text-[11px] font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EEEAE3] dark:divide-dark-border/60">
+                    {users.map((u) => {
+                      const st = statusConfig[u.status] || { dot: "bg-gray-400", text: "text-[#756F67]", label: u.status };
+                      return (
+                        <tr
+                          key={u._id}
+                          className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated/50 transition-colors"
+                        >
+                          {/* Name / Email */}
+                          <td className="px-5 py-3.5">
+                            <Link
+                              to={`/admin/users/${u._id}`}
+                              className="font-semibold text-[#1F2420] dark:text-dark-text hover:text-[#1E4631] dark:hover:text-slate-300 transition-colors text-sm"
+                            >
+                              {u.name}
+                            </Link>
+                            <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5">{u.email}</p>
+                            {u.organizationName && (
+                              <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 italic">
+                                {u.organizationName === "RescueBite HQ" ? "Administrator" : u.organizationName}
+                              </p>
+                            )}
+                          </td>
+
+                          {/* Role Column */}
+                          <td className="px-5 py-3.5 font-semibold text-[#1F2420] dark:text-dark-text capitalize text-xs">
+                            {ROLE_LABELS[u.role] || u.role}
+                          </td>
+
+                          {/* Status Column */}
+                          <td className="px-5 py-3.5">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium">
+                              <span className={clsx("w-1.5 h-1.5 rounded-full flex-shrink-0", st.dot)} />
+                              <span className={st.text}>{st.label}</span>
+                            </span>
+                          </td>
+
+                          {/* Joined Column */}
+                          <td className="px-5 py-3.5 text-[#69706B] dark:text-dark-muted text-xs">
+                            {format(new Date(u.createdAt), "dd MMM yyyy")}
+                          </td>
+
+                          {/* Flags Column */}
+                          <td className="px-5 py-3.5 text-xs">
+                            {u.role === "volunteer" ? (() => {
+                              const redCount = Math.min(5, Math.max(0, Number(u.redFlagCount || 0)));
+                              return (
+                                <div className="inline-flex items-center gap-2" title={`${redCount} of 5 Red Flags`}>
+                                  <div className="flex items-center gap-1">
+                                    {Array.from({ length: 5 }).map((_, i) => (
+                                      <span
+                                        key={i}
+                                        className={clsx(
+                                          "w-2 h-2 rounded-full inline-block transition-colors",
+                                          i < redCount
+                                            ? "bg-[#B85C5C]"
+                                            : "bg-[#D8D6CE] dark:bg-dark-border"
+                                        )}
+                                      />
+                                    ))}
+                                  </div>
+                                  <span className="font-semibold text-[#69706B] dark:text-dark-muted text-xs">
+                                    {redCount}/5
+                                  </span>
+                                </div>
+                              );
+                            })() : (
+                              <span className="text-[#9A9F9B] dark:text-dark-muted">—</span>
+                            )}
+                          </td>
+
+                          {/* Actions Column */}
+                          <td className="px-5 py-3.5 whitespace-nowrap text-xs">
+                            {u.status === "pending" ? (
+                              <div className="flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={actionLoading}
+                                  onClick={() => handleDirectAction("approve", u._id, u.name)}
+                                  className="px-3.5 py-1.5 rounded-xl bg-[#667052] text-white font-semibold text-xs hover:bg-[#525B41] transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                                >
+                                  Accept
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={actionLoading}
+                                  onClick={() => handleDirectAction("reject", u._id, u.name)}
+                                  className="px-3.5 py-1.5 rounded-xl bg-[#A64D45] text-white font-semibold text-xs hover:bg-[#1E4631] transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                                >
+                                  Reject
+                                </button>
+                              </div>
+                            ) : (
+                              <Link
+                                to={`/admin/users/${u._id}`}
+                                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text font-semibold text-xs hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
+                              >
+                                <span>View Details</span>
+                                <ArrowRightIcon className="w-3 h-3 text-[#756F67]" />
+                              </Link>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Stacked Cards */}
+              <div className="md:hidden divide-y divide-[#E8E2D8] dark:divide-dark-border">
+                {users.map((u) => {
+                  const st = statusConfig[u.status] || { dot: "bg-gray-400", text: "text-[#756F67]", label: u.status };
+                  return (
+                    <div key={u._id} className="p-4 space-y-3">
+                      {/* Header: Name + Status */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
                           <Link
                             to={`/admin/users/${u._id}`}
-                            className="font-semibold text-[#1F2420] dark:text-dark-text hover:text-[#1E4631] dark:hover:text-slate-300 transition-colors text-sm"
+                            className="font-semibold text-sm text-[#1F2420] dark:text-dark-text hover:text-[#1E4631] transition-colors"
                           >
                             {u.name}
                           </Link>
@@ -250,32 +360,33 @@ export default function AdminUsersPage() {
                               {u.organizationName === "RescueBite HQ" ? "Administrator" : u.organizationName}
                             </p>
                           )}
-                        </td>
+                        </div>
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium flex-shrink-0">
+                          <span className={clsx("w-1.5 h-1.5 rounded-full flex-shrink-0", st.dot)} />
+                          <span className={st.text}>{st.label}</span>
+                        </span>
+                      </div>
 
-                        {/* Role Column */}
-                        <td className="px-5 py-3.5 font-semibold text-[#1F2420] dark:text-dark-text capitalize text-xs">
-                          {ROLE_LABELS[u.role] || u.role}
-                        </td>
-
-                        {/* Status Column */}
-                        <td className="px-5 py-3.5">
-                          <span className="inline-flex items-center gap-1.5 text-xs font-medium">
-                            <span className={clsx("w-1.5 h-1.5 rounded-full flex-shrink-0", st.dot)} />
-                            <span className={st.text}>{st.label}</span>
-                          </span>
-                        </td>
-
-                        {/* Joined Column */}
-                        <td className="px-5 py-3.5 text-[#69706B] dark:text-dark-muted text-xs">
-                          {format(new Date(u.createdAt), "dd MMM yyyy")}
-                        </td>
-
-                        {/* Flags Column */}
-                        <td className="px-5 py-3.5 text-xs">
-                          {u.role === "volunteer" ? (() => {
-                            const redCount = Math.min(5, Math.max(0, Number(u.redFlagCount || 0)));
-                            return (
-                              <div className="inline-flex items-center gap-2" title={`${redCount} of 5 Red Flags`}>
+                      {/* Details Grid */}
+                      <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div>
+                          <span className="text-[#756F67] dark:text-dark-muted">Role</span>
+                          <p className="font-semibold text-[#1F2420] dark:text-dark-text capitalize mt-0.5">
+                            {ROLE_LABELS[u.role] || u.role}
+                          </p>
+                        </div>
+                        <div>
+                          <span className="text-[#756F67] dark:text-dark-muted">Joined</span>
+                          <p className="font-semibold text-[#1F2420] dark:text-dark-text mt-0.5">
+                            {format(new Date(u.createdAt), "dd MMM yyyy")}
+                          </p>
+                        </div>
+                        {u.role === "volunteer" && (() => {
+                          const redCount = Math.min(5, Math.max(0, Number(u.redFlagCount || 0)));
+                          return (
+                            <div>
+                              <span className="text-[#756F67] dark:text-dark-muted">Flags</span>
+                              <div className="flex items-center gap-2 mt-0.5">
                                 <div className="flex items-center gap-1">
                                   {Array.from({ length: 5 }).map((_, i) => (
                                     <span
@@ -289,58 +400,57 @@ export default function AdminUsersPage() {
                                     />
                                   ))}
                                 </div>
-                                <span className="font-semibold text-[#69706B] dark:text-dark-muted text-xs">
+                                <span className="font-semibold text-[#69706B] dark:text-dark-muted">
                                   {redCount}/5
                                 </span>
                               </div>
-                            );
-                          })() : (
-                            <span className="text-[#9A9F9B] dark:text-dark-muted">—</span>
-                          )}
-                        </td>
-
-                        {/* Actions Column */}
-                        <td className="px-5 py-3.5 whitespace-nowrap text-xs">
-                          {u.status === "pending" ? (
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                disabled={actionLoading}
-                                onClick={() => handleDirectAction("approve", u._id, u.name)}
-                                className="px-3.5 py-1.5 rounded-xl bg-[#667052] text-white font-semibold text-xs hover:bg-[#525B41] transition-all cursor-pointer shadow-xs disabled:opacity-50"
-                              >
-                                Accept
-                              </button>
-                              <button
-                                type="button"
-                                disabled={actionLoading}
-                                onClick={() => handleDirectAction("reject", u._id, u.name)}
-                                className="px-3.5 py-1.5 rounded-xl bg-[#A64D45] text-white font-semibold text-xs hover:bg-[#1E4631] transition-all cursor-pointer shadow-xs disabled:opacity-50"
-                              >
-                                Reject
-                              </button>
                             </div>
-                          ) : (
-                            <Link
-                              to={`/admin/users/${u._id}`}
-                              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text font-semibold text-xs hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
+                          );
+                        })()}
+                      </div>
+
+                      {/* Actions */}
+                      <div className="pt-2 border-t border-[#EEEAE3] dark:border-dark-border">
+                        {u.status === "pending" ? (
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              disabled={actionLoading}
+                              onClick={() => handleDirectAction("approve", u._id, u.name)}
+                              className="flex-1 px-3 py-2 rounded-xl bg-[#667052] text-white font-semibold text-xs hover:bg-[#525B41] transition-all cursor-pointer shadow-xs disabled:opacity-50"
                             >
-                              <span>View Details</span>
-                              <ArrowRightIcon className="w-3 h-3 text-[#756F67]" />
-                            </Link>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                              Accept
+                            </button>
+                            <button
+                              type="button"
+                              disabled={actionLoading}
+                              onClick={() => handleDirectAction("reject", u._id, u.name)}
+                              className="flex-1 px-3 py-2 rounded-xl bg-[#A64D45] text-white font-semibold text-xs hover:bg-[#1E4631] transition-all cursor-pointer shadow-xs disabled:opacity-50"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        ) : (
+                          <Link
+                            to={`/admin/users/${u._id}`}
+                            className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text font-semibold text-xs hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
+                          >
+                            <span>View Details</span>
+                            <ArrowRightIcon className="w-3 h-3 text-[#756F67]" />
+                          </Link>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
               {totalPages > 1 && (
                 <div className="border-t border-[#E7E5DF] dark:border-dark-border px-4 py-3">
                   <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} hasNext={hasNext} hasPrev={hasPrev} />
                 </div>
               )}
-            </div>
+            </>
           )}
         </div>
       )}

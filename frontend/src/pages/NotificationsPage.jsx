@@ -74,13 +74,13 @@ export default function NotificationsPage() {
       )}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">Notifications</h1>
+          <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">Notifications</h1>
           {unreadCount > 0 && (
             <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-0.5 font-medium">{unreadCount} unread</p>
           )}
         </div>
         {unreadCount > 0 && (
-          <Button variant="secondary" size="sm" onClick={handleMarkAllRead}>
+          <Button variant="secondary" size="sm" onClick={handleMarkAllRead} className="w-full sm:w-auto">
             Mark All Read
           </Button>
         )}

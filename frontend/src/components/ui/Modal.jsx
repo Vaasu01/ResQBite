@@ -4,11 +4,11 @@ import { XMarkIcon } from "@heroicons/react/24/outline";
 import clsx from "clsx";
 
 const sizes = {
-  xs: "max-w-sm",
-  sm: "max-w-md",
-  md: "max-w-lg",
-  lg: "max-w-2xl",
-  xl: "max-w-4xl",
+  xs: "max-w-sm sm:max-w-md",
+  sm: "max-w-md sm:max-w-lg",
+  md: "max-w-lg sm:max-w-xl",
+  lg: "max-w-2xl sm:max-w-3xl",
+  xl: "max-w-4xl sm:max-w-5xl",
 };
 
 export const Modal = ({ isOpen, onClose, title, children, size = "md", footer, bodyClassName }) => (
@@ -24,7 +24,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md", footer, b
       </Transition.Child>
 
       <div className="fixed inset-0 overflow-y-auto">
-        <div className="flex min-h-full items-center justify-center p-3.5 sm:p-6">
+        <div className="flex min-h-full items-center justify-center p-3 sm:p-4 md:p-6">
           <Transition.Child
             as={Fragment}
             enter="ease-out duration-200" enterFrom="opacity-0 scale-95" enterTo="opacity-100 scale-100"
@@ -32,7 +32,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md", footer, b
           >
             <Dialog.Panel
               className={clsx(
-                "w-full",
+                "mx-auto",
                 "bg-white dark:bg-dark-card",
                 "border border-[#E8E2D8] dark:border-dark-border",
                 "rounded-2xl shadow-[0_12px_40px_rgba(31,36,32,0.16)] overflow-hidden max-h-[90vh] flex flex-col",
@@ -41,8 +41,8 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md", footer, b
             >
               {/* Header */}
               {title !== null && title !== false && (
-                <div className="flex items-center justify-between px-4 sm:px-6 py-3.5 sm:py-5 border-b border-[#E8E2D8] dark:border-dark-border flex-shrink-0">
-                  <Dialog.Title className="text-base sm:text-xl font-bold text-[#1F2420] dark:text-dark-text tracking-tight font-sans">
+                <div className="flex items-center justify-between px-4 sm:px-6 py-3 sm:py-4 border-b border-[#E8E2D8] dark:border-dark-border flex-shrink-0">
+                  <Dialog.Title className="text-base sm:text-lg md:text-xl font-bold text-[#1F2420] dark:text-dark-text tracking-tight font-sans">
                     {title}
                   </Dialog.Title>
                   <button
@@ -56,13 +56,13 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md", footer, b
               )}
 
               {/* Body */}
-              <div className={clsx("overflow-y-auto flex-1", bodyClassName !== undefined ? bodyClassName : "px-4 sm:px-6 py-4 sm:py-5")}>
+              <div className={clsx("overflow-y-auto flex-1", bodyClassName !== undefined ? bodyClassName : "px-4 sm:px-6 py-3 sm:py-4 md:py-5")}>
                 {children}
               </div>
 
               {/* Footer */}
               {footer && (
-                <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-[#E8E2D8] dark:border-dark-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5 sm:gap-3 bg-[#FAF7F2] dark:bg-dark-surface/50 rounded-b-2xl flex-shrink-0">
+                <div className="px-4 sm:px-6 py-3 sm:py-4 border-t border-[#E8E2D8] dark:border-dark-border flex flex-col-reverse sm:flex-row sm:justify-end gap-2 sm:gap-3 bg-[#FAF7F2] dark:bg-dark-surface/50 rounded-b-2xl flex-shrink-0">
                   {footer}
                 </div>
               )}
@@ -90,10 +90,10 @@ export const ConfirmModal = ({
     title={title}
     size="xs"
     footer={
-      <>
+      <div className="flex flex-col sm:flex-row gap-2 w-full">
         <button
           onClick={onClose}
-          className="w-full sm:w-auto px-4 py-2 text-xs font-semibold text-[#1F2420] dark:text-dark-text border border-[#E8E2D8] dark:border-dark-border rounded-xl hover:bg-[#EFEAE2] transition-all cursor-pointer text-center"
+          className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-[#1F2420] dark:text-dark-text border border-[#E8E2D8] dark:border-dark-border rounded-xl hover:bg-[#EFEAE2] transition-all cursor-pointer text-center"
         >
           Cancel
         </button>
@@ -101,7 +101,7 @@ export const ConfirmModal = ({
           onClick={onConfirm}
           disabled={loading}
           className={clsx(
-            "w-full sm:w-auto px-4 py-2 text-xs font-semibold text-white rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer shadow-xs",
+            "w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-white rounded-xl transition-all disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer shadow-xs",
             variant === "danger"
               ? "bg-[#A64D45] hover:bg-[#1E4631]"
               : variant === "warning"
@@ -117,9 +117,9 @@ export const ConfirmModal = ({
           )}
           {loading ? "Processing…" : confirmLabel}
         </button>
-      </>
+      </div>
     }
   >
-    <p className="text-xs text-[#756F67] dark:text-dark-muted leading-relaxed font-medium">{message}</p>
+    <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted leading-relaxed font-medium">{message}</p>
   </Modal>
 );

@@ -86,9 +86,9 @@ export default function NgoDashboard() {
         />
       )}
       {/* Header with Featured Live Listings Button */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight leading-tight">
+          <h1 className="font-serif text-xl sm:text-2xl lg:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight leading-tight">
             Welcome, {user?.organizationName || user?.name}
           </h1>
           <p className="text-sm sm:text-base text-[#756F67] dark:text-dark-muted mt-1 font-medium">
@@ -97,7 +97,7 @@ export default function NgoDashboard() {
         </div>
 
         {/* Featured Live Food Listings Command Button */}
-        <Link to="/ngo/map">
+        <Link to="/ngo/map" className="self-start sm:self-auto">
           <button
             type="button"
             className="group relative overflow-hidden rounded-xl border border-[#E8E2D8] dark:border-dark-border bg-white dark:bg-dark-card hover:bg-[#E5ECE7] hover:border-[#C2D4C8] px-4 py-2 shadow-xs transition-all duration-200 cursor-pointer"
@@ -171,7 +171,7 @@ export default function NgoDashboard() {
       {/* Available Food Listings */}
       <div className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
-          <h2 className="font-serif text-xl font-semibold text-[#1F2420] dark:text-dark-text">Available Food Listings</h2>
+          <h2 className="font-serif text-lg sm:text-xl font-semibold text-[#1F2420] dark:text-dark-text">Available Food Listings</h2>
 
           <Link to="/ngo/listings" className="text-xs font-semibold text-[#1E4631] hover:text-[#173D29] transition-colors">
             View All →

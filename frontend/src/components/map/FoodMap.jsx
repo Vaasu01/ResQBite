@@ -13,11 +13,11 @@ const Legend = ({ showLegend }) => {
     { color: "#8b5cf6", label: "NGO Drop-off Shelter" },
   ];
   return (
-    <div className="absolute bottom-3 right-2 sm:bottom-6 sm:right-3 z-10 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md rounded-xl shadow-lg border border-gray-200 dark:border-dark-border p-2 sm:p-3 space-y-1 sm:space-y-1.5 text-[11px] sm:text-xs max-w-[155px] sm:max-w-[190px]">
+    <div className="absolute bottom-2 right-2 sm:bottom-6 sm:right-3 z-10 bg-white/95 dark:bg-dark-surface/95 backdrop-blur-md rounded-xl shadow-lg border border-gray-200 dark:border-dark-border p-2 sm:p-3 space-y-1 sm:space-y-1.5 text-[10px] sm:text-xs max-w-[140px] sm:max-w-[190px]">
       <p className="font-bold text-gray-800 dark:text-dark-text mb-0.5 sm:mb-1">Live Map Legend</p>
       {items.map(({ color, label }) => (
         <div key={label} className="flex items-center gap-1.5 sm:gap-2">
-          <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full flex-shrink-0" style={{ background: color }} />
+          <div className="w-2 h-2 sm:w-3 sm:h-3 rounded-full flex-shrink-0" style={{ background: color }} />
           <span className="text-gray-600 dark:text-dark-muted font-medium truncate">{label}</span>
         </div>
       ))}
@@ -40,6 +40,10 @@ function NativeFoodMap({
   linkBase = "/volunteer/tasks",
   filterAvailableOnly = true,
 }) {
+  // Responsive height: smaller on mobile
+  const mapHeight = typeof height === 'string' && height.includes('px') 
+    ? height 
+    : '400px';
   const { isLoaded, loadError } = useMap();
   const [mapRef, setMapRef] = useState(null);
   const [activeWindowId, setActiveWindowId] = useState(null);
@@ -171,7 +175,7 @@ function NativeFoodMap({
   }
 
   return (
-    <div style={{ height, width: "100%", position: "relative" }} className="w-full rounded-2xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs z-0">
+    <div style={{ height: typeof height === 'string' ? height : '400px', width: "100%", position: "relative" }} className="w-full h-[250px] sm:h-[350px] md:h-[500px] rounded-2xl overflow-hidden border border-[#E8E2D8] dark:border-dark-border shadow-xs z-0">
       {!isLoaded ? (
         <div className="w-full h-full bg-gray-100 dark:bg-dark-surface flex items-center justify-center text-xs text-gray-500">
           <ArrowPathIcon className="w-5 h-5 animate-spin mr-2" /> Loading Google Maps…
