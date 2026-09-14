@@ -107,46 +107,95 @@ export default function AdminListingsPage() {
           {!listings.length ? (
             <EmptyState icon="📋" title="No listings found" />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 text-sm">
-                <thead className="bg-gray-50">
-                  <tr>
-                    {["Title", "Category", "Qty", "Status", "Expires", "Donor", "Actions"].map((h) => (
-                      <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {listings.map((l) => (
-                    <tr key={l._id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 font-medium text-gray-900 max-w-[200px] truncate">{l.title}</td>
-                      <td className="px-4 py-3 text-gray-500 capitalize">{l.category?.replace("_", " ")}</td>
-                      <td className="px-4 py-3 text-gray-500">{l.quantity} {l.quantityUnit}</td>
-                      <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
-                      <td className="px-4 py-3 text-xs text-gray-500">
-                        {l.expiresAt ? formatDistanceToNow(new Date(l.expiresAt), { addSuffix: true }) : "—"}
-                      </td>
-                      <td className="px-4 py-3 text-xs text-gray-500 max-w-[140px] truncate">
-                        {l.donorId?.organizationName || l.donorId?.name || "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <Button
-                          size="xs"
-                          variant="danger"
-                          onClick={() => setDeleteModal({ open: true, id: l._id })}
-                          disabled={["claimed", "assigned", "picked_up"].includes(l.status)}
-                        >
-                          Delete
-                        </Button>
-                      </td>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 text-sm">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      {["Title", "Category", "Qty", "Status", "Expires", "Donor", "Actions"].map((h) => (
+                        <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">{h}</th>
+                      ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {listings.map((l) => (
+                      <tr key={l._id} className="hover:bg-gray-50">
+                        <td className="px-4 py-3 font-medium text-gray-900 max-w-[200px] truncate">{l.title}</td>
+                        <td className="px-4 py-3 text-gray-500 capitalize">{l.category?.replace("_", " ")}</td>
+                        <td className="px-4 py-3 text-gray-500">{l.quantity} {l.quantityUnit}</td>
+                        <td className="px-4 py-3"><StatusBadge status={l.status} /></td>
+                        <td className="px-4 py-3 text-xs text-gray-500">
+                          {l.expiresAt ? formatDistanceToNow(new Date(l.expiresAt), { addSuffix: true }) : "—"}
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-500 max-w-[140px] truncate">
+                          {l.donorId?.organizationName || l.donorId?.name || "—"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <Button
+                            size="xs"
+                            variant="danger"
+                            onClick={() => setDeleteModal({ open: true, id: l._id })}
+                            disabled={["claimed", "assigned", "picked_up"].includes(l.status)}
+                          >
+                            Delete
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile / Tablet Stacked Cards */}
+              <div className="lg:hidden divide-y divide-gray-100">
+                {listings.map((l) => (
+                  <div key={l._id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-sm text-gray-900 truncate">{l.title}</p>
+                        <p className="text-xs text-gray-500 capitalize mt-0.5">{l.category?.replace("_", " ")}</p>
+                      </div>
+                      <StatusBadge status={l.status} />
+                    </div>
+
+                    <div className="p-3 bg-gray-50 rounded-xl text-xs space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500">Quantity:</span>
+                        <span className="font-medium text-gray-800">{l.quantity} {l.quantityUnit}</span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500">Donor:</span>
+                        <span className="font-medium text-gray-800 truncate max-w-[180px]">
+                          {l.donorId?.organizationName || l.donorId?.name || "—"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-gray-200">
+                        <span className="text-gray-400">Expires:</span>
+                        <span className="text-gray-500">
+                          {l.expiresAt ? formatDistanceToNow(new Date(l.expiresAt), { addSuffix: true }) : "—"}
+                        </span>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-end pt-1">
+                      <Button
+                        size="xs"
+                        variant="danger"
+                        onClick={() => setDeleteModal({ open: true, id: l._id })}
+                        disabled={["claimed", "assigned", "picked_up"].includes(l.status)}
+                      >
+                        Delete
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               {totalPages > 1 && (
                 <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} hasNext={hasNext} hasPrev={hasPrev} />
               )}
-            </div>
+            </>
           )}
         </div>
       )}

@@ -113,7 +113,7 @@ export default function AdminSuspensionsPage() {
         </div>
 
         {/* Role Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs">
           {[
             { label: "All Roles", value: "" },
             { label: "Volunteers", value: "volunteer" },
@@ -135,7 +135,7 @@ export default function AdminSuspensionsPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs">
           {[
             { label: "All Statuses", value: "" },
             { label: "Active", value: "active" },
@@ -178,7 +178,8 @@ export default function AdminSuspensionsPage() {
         />
       ) : (
         <div className="bg-white dark:bg-dark-card rounded-2xl border border-[#E8E2D8] dark:border-dark-border shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
+          {/* Desktop Table */}
+          <div className="hidden lg:block overflow-x-auto">
             <table className="w-full text-left border-collapse divide-y divide-[#E8E2D8] dark:divide-dark-border text-xs">
               <thead>
                 <tr className="bg-[#FAF7F2] dark:bg-dark-surface text-[11px] font-semibold uppercase tracking-wider text-[#756F67] dark:text-dark-muted">
@@ -253,6 +254,63 @@ export default function AdminSuspensionsPage() {
                 })}
               </tbody>
             </table>
+          </div>
+
+          {/* Mobile Stacked Cards */}
+          <div className="lg:hidden divide-y divide-[#EEEAE3] dark:divide-dark-border/60">
+            {users.map((u) => {
+              const redCount = Math.min(5, Math.max(0, Number(u.redFlagCount || 0)));
+
+              return (
+                <div key={u._id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm text-[#1F2420] dark:text-dark-text">
+                        {u.organizationName || u.name}
+                      </p>
+                      <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
+                        {u.email}
+                      </p>
+                    </div>
+                    <StatusBadge status={u.status} />
+                  </div>
+
+                  <div className="flex items-center justify-between text-xs pt-1">
+                    <span className="font-medium text-[#756F67] dark:text-dark-muted capitalize">
+                      Role: <span className="text-[#1F2420] dark:text-dark-text font-semibold">{u.role}</span>
+                    </span>
+
+                    {u.role === "volunteer" && (
+                      <div className="inline-flex items-center gap-1.5" title={`${redCount} of 5 Red Flags`}>
+                        <div className="flex items-center gap-1">
+                          {Array.from({ length: 5 }).map((_, i) => (
+                            <span
+                              key={i}
+                              className={clsx(
+                                "w-2 h-2 rounded-full inline-block",
+                                i < redCount ? "bg-[#A64D45]" : "bg-[#EEEAE3] dark:bg-dark-border"
+                              )}
+                            />
+                          ))}
+                        </div>
+                        <span className="font-semibold text-[#1F2420] dark:text-dark-text text-xs">{redCount}/5</span>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="pt-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => openHistoryModal(u)}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text font-semibold text-xs hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
+                    >
+                      <span>View History</span>
+                      <ArrowRightIcon className="w-3.5 h-3.5 text-[#756F67]" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
           </div>
           {totalPages > 1 && (
             <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} hasNext={hasNext} hasPrev={hasPrev} />

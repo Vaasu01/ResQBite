@@ -101,7 +101,7 @@ export default function AppLayout() {
         <main className="flex-1 lg:pl-64 min-h-0 flex flex-col">
           {/* Email verification banner removed — email is verified at registration via OTP */}
 
-          <div className="flex-1 p-4 sm:p-6 max-w-7xl mx-auto w-full page-enter">
+          <div className="flex-1 p-3.5 sm:p-6 max-w-7xl mx-auto w-full page-enter">
             <ErrorBoundary
               key={errorBoundaryKey}
               fallback={
@@ -139,30 +139,6 @@ export default function AppLayout() {
               <Outlet />
             </ErrorBoundary>
           </div>
-
-          {/* Master Luxury Footer */}
-          <footer className="border-t border-[#E8E2D8] dark:border-dark-border bg-white dark:bg-dark-surface py-4 mt-12">
-            <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5">
-                <img src="/favicon.svg" alt="ResQBite" className="w-7 h-7 object-contain" />
-                <div className="flex items-center gap-2">
-                  <span className="font-serif text-sm font-semibold tracking-tight text-[#1F2420] dark:text-dark-text">
-                    ResQBite
-                  </span>
-                  <span className="text-xs text-[#173D29] font-bold">·</span>
-                  <span className="font-medium text-[#756F67] dark:text-dark-muted">
-                    Turning surplus into sustenance
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center text-xs">
-                <span className="text-[#756F67] dark:text-dark-muted font-medium">
-                  © {new Date().getFullYear()} ResQBite. All rights reserved.
-                </span>
-              </div>
-            </div>
-          </footer>
         </main>
       </div>
     </div>

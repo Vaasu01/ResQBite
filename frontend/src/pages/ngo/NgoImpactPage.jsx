@@ -67,24 +67,26 @@ export default function NgoImpactPage() {
 
       {/* Breakdown table */}
       <div className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
-        <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
-            <tr>
-              {["Status", "Claims", "Beneficiaries"].map((h) => (
-                <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {impact.map((row) => (
-              <tr key={row.status} className="hover:bg-gray-50">
-                <td className="px-4 py-3 capitalize font-medium text-gray-700">{row.status.replace("_", " ")}</td>
-                <td className="px-4 py-3 text-gray-600">{row.count}</td>
-                <td className="px-4 py-3 text-gray-600">{(row.totalBeneficiaries || 0).toLocaleString()}</td>
+        <div className="overflow-x-auto">
+          <table className="min-w-full divide-y divide-gray-200 text-sm">
+            <thead className="bg-gray-50">
+              <tr>
+                {["Status", "Claims", "Beneficiaries"].map((h) => (
+                  <th key={h} className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase">{h}</th>
+                ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              {impact.map((row) => (
+                <tr key={row.status} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 capitalize font-medium text-gray-700">{row.status.replace("_", " ")}</td>
+                  <td className="px-4 py-3 text-gray-600">{row.count}</td>
+                  <td className="px-4 py-3 text-gray-600">{(row.totalBeneficiaries || 0).toLocaleString()}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   );

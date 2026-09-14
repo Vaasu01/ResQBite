@@ -32,7 +32,7 @@ export const Modal = ({ isOpen, onClose, title, children, size = "md", footer, b
           >
             <Dialog.Panel
               className={clsx(
-                "mx-auto",
+                "w-full mx-auto",
                 "bg-white dark:bg-dark-card",
                 "border border-[#E8E2D8] dark:border-dark-border",
                 "rounded-2xl shadow-[0_12px_40px_rgba(31,36,32,0.16)] overflow-hidden max-h-[90vh] flex flex-col",

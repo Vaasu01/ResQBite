@@ -116,7 +116,7 @@ export default function DonorClaimsPage() {
 
       {/* Tabs & Search Bar Row */}
       <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full">
           {[
             { key: "all", label: "All Claims" },
             { key: "pending", label: "Pending" },
@@ -141,7 +141,7 @@ export default function DonorClaimsPage() {
         </div>
 
         {/* Search Bar Input */}
-        <div className="relative min-w-[220px] sm:min-w-[280px]">
+        <div className="relative w-full sm:w-auto sm:min-w-[280px]">
           <MagnifyingGlassIcon className="w-4 h-4 text-[#756F67] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="text"

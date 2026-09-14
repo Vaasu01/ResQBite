@@ -129,7 +129,7 @@ export default function AdminDeliveriesPage() {
       </div>
 
       {/* ── Filter Tabs ─────────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-2 border-b border-[#E8E2D8] dark:border-dark-border overflow-x-auto pb-3">
+      <div className="flex items-center gap-2 border-b border-[#E8E2D8] dark:border-dark-border overflow-x-auto flex-nowrap max-w-full pb-3">
         {[
           { key: "", label: "All Deliveries" },
           { key: "in_progress", label: "In Progress" },

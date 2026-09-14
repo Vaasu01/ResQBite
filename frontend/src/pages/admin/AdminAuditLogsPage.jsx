@@ -57,7 +57,8 @@ export default function AdminAuditLogsPage() {
             <EmptyState icon="📜" title="No audit logs yet" description="Audit log events will appear here as system actions occur." />
           ) : (
             <>
-              <div className="overflow-x-auto">
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="min-w-full divide-y divide-[#E8E2D8] dark:divide-dark-border text-xs">
                   <thead className="bg-[#FAF7F2] dark:bg-dark-surface/60">
                     <tr>
@@ -106,6 +107,48 @@ export default function AdminAuditLogsPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+
+              {/* Mobile Stacked Cards */}
+              <div className="lg:hidden divide-y divide-[#EEEAE3] dark:divide-dark-border/60">
+                {logs.map((log) => {
+                  const actorText = typeof log.actorId === "object" && log.actorId !== null
+                    ? (log.actorId.organizationName || log.actorId.name || log.actorId.email)
+                    : (log.actorRole === "system" || !log.actorId ? "System" : `User (${log.actorRole})`);
+                  const actorEmail = typeof log.actorId === "object" && log.actorId?.email && log.actorId.email !== actorText
+                    ? log.actorId.email
+                    : null;
+
+                  return (
+                    <div key={log._id} className="p-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-3">
+                        <p className="text-xs font-semibold text-[#1F2420] dark:text-dark-text">
+                          {log.action.replace(/\./g, " › ")}
+                        </p>
+                        <span className="inline-flex items-center gap-1.5 font-medium text-xs flex-shrink-0">
+                          <span className={clsx("w-1.5 h-1.5 rounded-full flex-shrink-0", log.success ? "bg-[#667052]" : "bg-[#A64D45]")} />
+                          <span className={log.success ? "text-[#667052]" : "text-[#A64D45]"}>
+                            {log.success ? "Success" : "Failed"}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0 flex-1">
+                          <span className="font-medium text-[#1F2420] dark:text-dark-text truncate block">{actorText}</span>
+                          {actorEmail && <span className="text-[11px] text-[#756F67] dark:text-dark-muted truncate block">{actorEmail}</span>}
+                        </div>
+                        <span className="px-2 py-0.5 text-[11px] font-medium text-[#756F67] dark:text-dark-muted bg-[#FAF7F2] dark:bg-dark-surface rounded-md border border-[#E8E2D8] dark:border-dark-border capitalize flex-shrink-0">
+                          {log.actorRole}
+                        </span>
+                      </div>
+
+                      <div className="text-[11px] text-[#756F67] dark:text-dark-muted pt-1 border-t border-[#EEEAE3] dark:border-dark-border/40">
+                        {format(new Date(log.createdAt), "dd MMM yyyy, HH:mm")}
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
               {totalPages > 1 && (
                 <Pagination page={page} totalPages={totalPages} onPageChange={goToPage} hasNext={hasNext} hasPrev={hasPrev} />

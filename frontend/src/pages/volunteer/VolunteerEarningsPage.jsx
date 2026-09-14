@@ -77,62 +77,114 @@ export default function VolunteerEarningsPage() {
         {!transactions.length ? (
           <EmptyState icon="💳" title="No credit history yet" description="Complete food delivery tasks to start earning stipends." />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#EEEAE3] dark:divide-dark-border text-xs">
-              <thead className="bg-[#FAF7F2] dark:bg-dark-surface">
-                <tr>
-                  {["Task & Description", "Distance", "Credited Amount", "Status", "Date & Time"].map((h) => (
-                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-dark-card divide-y divide-[#EEEAE3] dark:divide-dark-border">
-                {transactions.map((tx) => {
-                  // claim is populated by the backend with listingId and ngoId
-                  const claim    = typeof tx.claimId === "object" && tx.claimId ? tx.claimId : null;
-                  const listing  = claim?.listingId || {};
-                  const donor    = listing?.donorId  || {};
-                  const ngo      = claim?.ngoId      || {};
+          <>
+            {/* Desktop Table */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#EEEAE3] dark:divide-dark-border text-xs">
+                <thead className="bg-[#FAF7F2] dark:bg-dark-surface">
+                  <tr>
+                    {["Task & Description", "Distance", "Credited Amount", "Status", "Date & Time"].map((h) => (
+                      <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-dark-card divide-y divide-[#EEEAE3] dark:divide-dark-border">
+                  {transactions.map((tx) => {
+                    // claim is populated by the backend with listingId and ngoId
+                    const claim    = typeof tx.claimId === "object" && tx.claimId ? tx.claimId : null;
+                    const listing  = claim?.listingId || {};
+                    const donor    = listing?.donorId  || {};
+                    const ngo      = claim?.ngoId      || {};
 
-                  const foodTitle  = listing?.title || "—";
-                  const donorName  = donor?.organizationName || donor?.name || "—";
-                  const ngoName    = ngo?.organizationName   || ngo?.name   || "—";
+                    const foodTitle  = listing?.title || "—";
+                    const donorName  = donor?.organizationName || donor?.name || "—";
+                    const ngoName    = ngo?.organizationName   || ngo?.name   || "—";
 
-                  // Always use frozen values — never recalculate
-                  const distance  = claim?.totalTripDistance ?? claim?.distanceKm ?? null;
-                  const distLabel = distance != null ? `${Number(distance).toFixed(1)} km` : "—";
+                    // Always use frozen values — never recalculate
+                    const distance  = claim?.totalTripDistance ?? claim?.distanceKm ?? null;
+                    const distLabel = distance != null ? `${Number(distance).toFixed(1)} km` : "—";
 
-                  return (
-                    <tr key={tx._id} className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated transition-colors">
-                      <td className="px-5 py-3.5 max-w-[260px]">
-                        <p className="font-semibold text-[#1F2420] dark:text-dark-text truncate">{foodTitle}</p>
-                        <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
+                    return (
+                      <tr key={tx._id} className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated transition-colors">
+                        <td className="px-5 py-3.5 max-w-[260px]">
+                          <p className="font-semibold text-[#1F2420] dark:text-dark-text truncate">{foodTitle}</p>
+                          <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
+                            {donorName} → {ngoName}
+                          </p>
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap font-medium text-[#1F2420] dark:text-dark-text">
+                          {distLabel}
+                        </td>
+                        <td className="px-5 py-3.5 font-semibold whitespace-nowrap text-[#1F2420] dark:text-dark-text text-sm">
+                          +₹{tx.amount}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 text-[#667052] text-xs font-semibold">
+                            <span className="w-1.5 h-1.5 rounded-full bg-[#667052]" />
+                            Credited
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-xs text-[#756F67] dark:text-dark-muted whitespace-nowrap">
+                          {tx.createdAt ? format(new Date(tx.createdAt), "dd MMM yyyy, HH:mm") : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Stacked Cards */}
+            <div className="lg:hidden divide-y divide-[#EEEAE3] dark:divide-dark-border">
+              {transactions.map((tx) => {
+                const claim    = typeof tx.claimId === "object" && tx.claimId ? tx.claimId : null;
+                const listing  = claim?.listingId || {};
+                const donor    = listing?.donorId  || {};
+                const ngo      = claim?.ngoId      || {};
+
+                const foodTitle  = listing?.title || "—";
+                const donorName  = donor?.organizationName || donor?.name || "—";
+                const ngoName    = ngo?.organizationName   || ngo?.name   || "—";
+
+                const distance  = claim?.totalTripDistance ?? claim?.distanceKm ?? null;
+                const distLabel = distance != null ? `${Number(distance).toFixed(1)} km` : null;
+
+                return (
+                  <div key={tx._id} className="p-4 space-y-2.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-sm text-[#1F2420] dark:text-dark-text truncate">{foodTitle}</p>
+                        <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
                           {donorName} → {ngoName}
                         </p>
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap font-medium text-[#1F2420] dark:text-dark-text">
-                        {distLabel}
-                      </td>
-                      <td className="px-5 py-3.5 font-semibold whitespace-nowrap text-[#1F2420] dark:text-dark-text text-sm">
+                      </div>
+                      <span className="font-bold text-sm text-[#173D29] whitespace-nowrap">
                         +₹{tx.amount}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 text-[#667052] text-xs font-semibold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#667052]" />
-                          Credited
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-xs pt-1">
+                      <span className="inline-flex items-center gap-1.5 text-[#667052] font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#667052]" />
+                        Credited
+                      </span>
+                      {distLabel && (
+                        <span className="text-xs text-[#756F67] dark:text-dark-muted font-medium">
+                          {distLabel}
                         </span>
-                      </td>
-                      <td className="px-5 py-3.5 text-xs text-[#756F67] dark:text-dark-muted whitespace-nowrap">
-                        {tx.createdAt ? format(new Date(tx.createdAt), "dd MMM yyyy, HH:mm") : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      )}
+                    </div>
+
+                    <div className="text-[11px] text-[#756F67] dark:text-dark-muted pt-1 border-t border-[#EEEAE3] dark:border-dark-border/60">
+                      {tx.createdAt ? format(new Date(tx.createdAt), "dd MMM yyyy, HH:mm") : "—"}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
     </div>

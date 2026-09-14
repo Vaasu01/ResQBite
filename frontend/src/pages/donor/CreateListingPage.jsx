@@ -286,9 +286,9 @@ function CreateListingContent() {
 
 
         {/* SECTION 2: Dietary Information */}
-        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-6 space-y-5">
+        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-            <h2 className="font-serif text-lg font-semibold text-[#1F2420] dark:text-dark-text">
+            <h2 className="font-serif text-base sm:text-lg font-semibold text-[#1F2420] dark:text-dark-text">
               Dietary Information
             </h2>
             <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5">
@@ -326,9 +326,9 @@ function CreateListingContent() {
         </div>
 
         {/* SECTION 3: Pickup Location */}
-        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-6 space-y-5">
+        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-            <h2 className="font-serif text-lg font-semibold text-[#1F2420] dark:text-dark-text">
+            <h2 className="font-serif text-base sm:text-lg font-semibold text-[#1F2420] dark:text-dark-text">
               Pickup Location
             </h2>
             <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5">
@@ -374,10 +374,10 @@ function CreateListingContent() {
         </div>
 
         {/* SECTION 4: Food Photos */}
-        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-6 space-y-5">
+        <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-4 sm:p-6 space-y-4 sm:space-y-5">
           <div className="border-b border-[#EEEAE3] dark:border-dark-border pb-3 flex items-center justify-between flex-wrap gap-2">
             <div>
-              <h2 className="font-serif text-lg font-semibold text-[#1F2420] dark:text-dark-text">
+              <h2 className="font-serif text-base sm:text-lg font-semibold text-[#1F2420] dark:text-dark-text">
                 Food Photos
               </h2>
               <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5">

@@ -224,7 +224,8 @@ export default function DonorHistoryPage() {
           />
         ) : (
           <div className="bg-white rounded-xl border border-gray-200 shadow-card overflow-hidden">
-            <div className="overflow-x-auto">
+            {/* Desktop Table */}
+            <div className="hidden lg:block overflow-x-auto">
               <table className="min-w-full divide-y divide-gray-200 text-sm">
                 <thead className="bg-gray-50">
                   <tr>
@@ -272,6 +273,45 @@ export default function DonorHistoryPage() {
                   ))}
                 </tbody>
               </table>
+            </div>
+
+            {/* Mobile Stacked Cards */}
+            <div className="lg:hidden divide-y divide-gray-100">
+              {deliveredListings.map((l) => (
+                <div key={l._id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        to={`/donor/listings/${l._id}`}
+                        className="font-semibold text-sm text-gray-900 truncate block hover:text-primary-700"
+                      >
+                        {l.title}
+                      </Link>
+                      <p className="text-xs text-gray-500 capitalize mt-0.5">
+                        {l.category?.replace(/_/g, " ")}
+                      </p>
+                    </div>
+                    <StatusBadge status={l.status} />
+                  </div>
+
+                  <div className="p-3 bg-gray-50 rounded-xl text-xs space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-gray-500">Quantity:</span>
+                      <span className="font-medium text-gray-800">{l.quantity} {l.quantityUnit}</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] pt-1 border-t border-gray-200">
+                      <span className="text-gray-400">Posted:</span>
+                      <span className="text-gray-500">{format(new Date(l.createdAt), "dd MMM yyyy")}</span>
+                    </div>
+                    {l.updatedAt && (
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="text-gray-400">Updated:</span>
+                        <span className="text-gray-500">{format(new Date(l.updatedAt), "dd MMM yyyy")}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
             </div>
           </div>
         )}

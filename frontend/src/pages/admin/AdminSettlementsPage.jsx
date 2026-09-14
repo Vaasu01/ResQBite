@@ -105,59 +105,140 @@ export default function AdminSettlementsPage() {
             description="All donor earnings from paid claims are currently settled."
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#EEEAE3] dark:divide-dark-border text-xs">
-              <thead className="bg-[#FAF7F2] dark:bg-dark-surface">
-                <tr>
-                  {["Donor & Food Listing", "Bank Account (Self-Declared)", "Donor Payout (95%)", "Ledger Status", "Settlement Ref", "Action"].map((h) => (
-                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-dark-card divide-y divide-[#EEEAE3] dark:divide-dark-border">
-                {queue.map((item) => {
-                  const isSettled = item.donorAmountState === "SETTLED";
-                  const isCredited = item.donorAmountState === "CREDITED";
+          <>
+            {/* Desktop Table */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#EEEAE3] dark:divide-dark-border text-xs">
+                <thead className="bg-[#FAF7F2] dark:bg-dark-surface">
+                  <tr>
+                    {["Donor & Food Listing", "Bank Account (Self-Declared)", "Donor Payout (95%)", "Ledger Status", "Settlement Ref", "Action"].map((h) => (
+                      <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-dark-card divide-y divide-[#EEEAE3] dark:divide-dark-border">
+                  {queue.map((item) => {
+                    const isSettled = item.donorAmountState === "SETTLED";
+                    const isCredited = item.donorAmountState === "CREDITED";
 
-                  return (
-                    <tr key={item.claimId} className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated transition-colors">
-                      <td className="px-5 py-3.5 max-w-[240px]">
-                        <p className="font-semibold text-[#1F2420] dark:text-dark-text truncate">{item.donorName}</p>
-                        <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 truncate">{item.donorEmail}</p>
-                        <p className="text-[11px] font-medium text-[#173D29] mt-0.5 truncate">Item: {item.foodTitle}</p>
-                      </td>
-                      <td className="px-5 py-3.5 max-w-[220px]">
-                        <p className="font-medium text-[#1F2420] dark:text-dark-text truncate">{item.accountHolderName}</p>
-                        <p className="text-[11px] font-mono text-[#756F67] dark:text-dark-muted mt-0.5">{item.accountNumberMasked}</p>
-                        <p className="text-[10px] font-mono text-gray-500 uppercase">IFSC: {item.ifscCode}</p>
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap font-bold text-[#173D29] text-sm">
-                        ₹{item.donorAmount}
-                        <span className="block text-[10px] font-normal text-gray-500">Total: ₹{item.totalAmount}</span>
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+                    return (
+                      <tr key={item.claimId} className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated transition-colors">
+                        <td className="px-5 py-3.5 max-w-[240px]">
+                          <p className="font-semibold text-[#1F2420] dark:text-dark-text truncate">{item.donorName}</p>
+                          <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 truncate">{item.donorEmail}</p>
+                          <p className="text-[11px] font-medium text-[#173D29] mt-0.5 truncate">Item: {item.foodTitle}</p>
+                        </td>
+                        <td className="px-5 py-3.5 max-w-[220px]">
+                          <p className="font-medium text-[#1F2420] dark:text-dark-text truncate">{item.accountHolderName}</p>
+                          <p className="text-[11px] font-mono text-[#756F67] dark:text-dark-muted mt-0.5">{item.accountNumberMasked}</p>
+                          <p className="text-[10px] font-mono text-gray-500 uppercase">IFSC: {item.ifscCode}</p>
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap font-bold text-[#173D29] text-sm">
+                          ₹{item.donorAmount}
+                          <span className="block text-[10px] font-normal text-gray-500">Total: ₹{item.totalAmount}</span>
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          {isSettled ? (
+                            <span className="inline-flex items-center gap-1.5 text-[#667052] bg-[#F4F5F0] px-2.5 py-1 rounded-full border border-[#CDD3C3] text-xs font-semibold">
+                              <ShieldCheckIcon className="w-3.5 h-3.5" />
+                              SETTLED
+                            </span>
+                          ) : isCredited ? (
+                            <span className="text-xs text-[#1F2420] dark:text-dark-text">
+                              Credited (Ready to Settle)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
+                              <ClockIcon className="w-3.5 h-3.5" />
+                              PENDING (Delivery in Progress)
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap text-xs text-[#756F67] dark:text-dark-muted font-mono">
+                          {item.settlementReference || "—"}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          {isSettled ? (
+                            <span className="text-xs text-gray-400 font-medium">Completed</span>
+                          ) : (
+                            <Button
+                              size="sm"
+                              onClick={() => openSettleModal(item)}
+                              disabled={item.donorAmountState === "PENDING"}
+                            >
+                              Mark SETTLED
+                            </Button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile / Tablet Stacked Cards */}
+            <div className="lg:hidden divide-y divide-[#EEEAE3] dark:divide-dark-border">
+              {queue.map((item) => {
+                const isSettled = item.donorAmountState === "SETTLED";
+                const isCredited = item.donorAmountState === "CREDITED";
+
+                return (
+                  <div key={item.claimId} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-sm text-[#1F2420] dark:text-dark-text">{item.donorName}</p>
+                        <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5 truncate">{item.donorEmail}</p>
+                        <p className="text-xs font-medium text-[#173D29] mt-0.5">Item: {item.foodTitle}</p>
+                      </div>
+                      <div className="text-right flex-shrink-0">
+                        <span className="font-bold text-[#173D29] text-base">₹{item.donorAmount}</span>
+                        <span className="block text-[10px] text-gray-500">Total: ₹{item.totalAmount}</span>
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-[#FAF7F2] dark:bg-dark-surface rounded-xl border border-[#E8E2D8] dark:border-dark-border text-xs space-y-1">
+                      <div className="flex items-center justify-between">
+                        <span className="text-[#756F67] dark:text-dark-muted">Bank Holder:</span>
+                        <span className="font-medium text-[#1F2420] dark:text-dark-text">{item.accountHolderName}</span>
+                      </div>
+                      <div className="flex items-center justify-between font-mono">
+                        <span className="text-[#756F67] dark:text-dark-muted">Account:</span>
+                        <span className="text-[#1F2420] dark:text-dark-text">{item.accountNumberMasked}</span>
+                      </div>
+                      <div className="flex items-center justify-between font-mono text-[11px]">
+                        <span className="text-[#756F67] dark:text-dark-muted">IFSC:</span>
+                        <span className="text-[#1F2420] dark:text-dark-text uppercase">{item.ifscCode}</span>
+                      </div>
+                      {item.settlementReference && (
+                        <div className="flex items-center justify-between font-mono text-[11px] pt-1 border-t border-[#E8E2D8] dark:border-dark-border">
+                          <span className="text-[#756F67] dark:text-dark-muted">Ref:</span>
+                          <span className="text-[#173D29] font-medium">{item.settlementReference}</span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-1">
+                      <div>
                         {isSettled ? (
                           <span className="inline-flex items-center gap-1.5 text-[#667052] bg-[#F4F5F0] px-2.5 py-1 rounded-full border border-[#CDD3C3] text-xs font-semibold">
                             <ShieldCheckIcon className="w-3.5 h-3.5" />
                             SETTLED
                           </span>
                         ) : isCredited ? (
-                          <span className="text-xs text-[#1F2420] dark:text-dark-text">
+                          <span className="text-xs text-[#1F2420] dark:text-dark-text font-medium">
                             Credited (Ready to Settle)
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
                             <ClockIcon className="w-3.5 h-3.5" />
-                            PENDING (Delivery in Progress)
+                            PENDING
                           </span>
                         )}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap text-xs text-[#756F67] dark:text-dark-muted font-mono">
-                        {item.settlementReference || "—"}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
+                      </div>
+                      <div>
                         {isSettled ? (
                           <span className="text-xs text-gray-400 font-medium">Completed</span>
                         ) : (
@@ -169,13 +250,13 @@ export default function AdminSettlementsPage() {
                             Mark SETTLED
                           </Button>
                         )}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </>
         )}
       </div>
 

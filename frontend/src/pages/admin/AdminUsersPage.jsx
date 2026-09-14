@@ -136,7 +136,7 @@ export default function AdminUsersPage() {
       {/* ── 2. Filter Bar (Role & Status tabs side-by-side) ──────────────── */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3">
         {/* Role Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 sm:pb-0">
           {[
             { key: "", label: "All Roles" },
             { key: "donor", label: "Donors" },
@@ -160,7 +160,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto max-w-full pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 sm:pb-0">
           {[
             { key: "", label: "All Statuses" },
             { key: "active", label: "Active" },

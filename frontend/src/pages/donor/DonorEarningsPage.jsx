@@ -90,73 +90,141 @@ export default function DonorEarningsPage() {
             description="When recipients claim and pay for your food items, your earnings history will appear here."
           />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#EEEAE3] dark:divide-dark-border text-xs">
-              <thead className="bg-[#FAF7F2] dark:bg-dark-surface">
-                <tr>
-                  {["Food Item & Recipient", "Item Price", "Platform Fee", "Your Earnings (95%)", "Ledger / Settlement Status", "Date & Time"].map((h) => (
-                    <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider">
-                      {h}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody className="bg-white dark:bg-dark-card divide-y divide-[#EEEAE3] dark:divide-dark-border">
-                {earnings.map((item) => {
-                  return (
-                    <tr key={item._id} className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated transition-colors">
-                      <td className="px-5 py-3.5 max-w-[260px]">
-                        <p className="font-semibold text-[#1F2420] dark:text-dark-text truncate">{item.foodTitle}</p>
-                        <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
-                          Claimed by: {item.recipientName}
-                        </p>
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap font-medium text-[#1F2420] dark:text-dark-text">
-                        ₹{item.price}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap font-medium text-gray-500">
-                        -₹{item.platformFee}
-                      </td>
-                      <td className="px-5 py-3.5 font-bold whitespace-nowrap text-[#173D29] text-sm">
-                        +₹{item.donorAmount}
-                      </td>
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        {item.paymentStatus === "refund_pending" ? (
-                          <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            Refund Initiated
-                          </span>
-                        ) : item.paymentStatus === "refunded" || item.donorAmountState === "REFUNDED" ? (
-                          <span className="inline-flex items-center gap-1.5 text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-300 text-xs font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
-                            Refunded
-                          </span>
-                        ) : item.donorAmountState === "SETTLED" ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#667052] bg-[#F4F5F0] px-2.5 py-1 rounded-full border border-[#CDD3C3] text-xs font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-[#667052]" />
-                            Settled to Bank
-                          </span>
-                        ) : item.donorAmountState === "CREDITED" ? (
-                          <span className="inline-flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200 text-xs font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
-                            Credited to ResQBite Ledger
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
-                            <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                            Pending Delivery
-                          </span>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-xs text-[#756F67] dark:text-dark-muted whitespace-nowrap">
+          <>
+            {/* Desktop Table */}
+            <div className="hidden lg:block overflow-x-auto">
+              <table className="min-w-full divide-y divide-[#EEEAE3] dark:divide-dark-border text-xs">
+                <thead className="bg-[#FAF7F2] dark:bg-dark-surface">
+                  <tr>
+                    {["Food Item & Recipient", "Item Price", "Platform Fee", "Your Earnings (95%)", "Ledger / Settlement Status", "Date & Time"].map((h) => (
+                      <th key={h} className="px-5 py-3.5 text-left text-xs font-semibold text-[#756F67] dark:text-dark-muted uppercase tracking-wider">
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody className="bg-white dark:bg-dark-card divide-y divide-[#EEEAE3] dark:divide-dark-border">
+                  {earnings.map((item) => {
+                    return (
+                      <tr key={item._id} className="hover:bg-[#FAF7F2] dark:hover:bg-dark-elevated transition-colors">
+                        <td className="px-5 py-3.5 max-w-[260px]">
+                          <p className="font-semibold text-[#1F2420] dark:text-dark-text truncate">{item.foodTitle}</p>
+                          <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
+                            Claimed by: {item.recipientName}
+                          </p>
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap font-medium text-[#1F2420] dark:text-dark-text">
+                          ₹{item.price}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap font-medium text-gray-500">
+                          -₹{item.platformFee}
+                        </td>
+                        <td className="px-5 py-3.5 font-bold whitespace-nowrap text-[#173D29] text-sm">
+                          +₹{item.donorAmount}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          {item.paymentStatus === "refund_pending" ? (
+                            <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              Refund Initiated
+                            </span>
+                          ) : item.paymentStatus === "refunded" || item.donorAmountState === "REFUNDED" ? (
+                            <span className="inline-flex items-center gap-1.5 text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-300 text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                              Refunded
+                            </span>
+                          ) : item.donorAmountState === "SETTLED" ? (
+                            <span className="inline-flex items-center gap-1.5 text-[#667052] bg-[#F4F5F0] px-2.5 py-1 rounded-full border border-[#CDD3C3] text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-[#667052]" />
+                              Settled to Bank
+                            </span>
+                          ) : item.donorAmountState === "CREDITED" ? (
+                            <span className="inline-flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200 text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                              Credited to ResQBite Ledger
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              Pending Delivery
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-5 py-3.5 text-xs text-[#756F67] dark:text-dark-muted whitespace-nowrap">
+                          {item.createdAt ? format(new Date(item.createdAt), "dd MMM yyyy, HH:mm") : "—"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile / Tablet Stacked Cards */}
+            <div className="lg:hidden divide-y divide-[#EEEAE3] dark:divide-dark-border">
+              {earnings.map((item) => (
+                <div key={item._id} className="p-4 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-semibold text-sm text-[#1F2420] dark:text-dark-text truncate">{item.foodTitle}</p>
+                      <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5 truncate">
+                        Claimed by: {item.recipientName}
+                      </p>
+                    </div>
+                    <span className="font-bold text-sm text-[#173D29] whitespace-nowrap">
+                      +₹{item.donorAmount}
+                    </span>
+                  </div>
+
+                  <div className="p-3 bg-[#FAF7F2] dark:bg-dark-surface rounded-xl text-xs space-y-1.5 border border-[#E8E2D8] dark:border-dark-border">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#756F67] dark:text-dark-muted">Item Price:</span>
+                      <span className="font-medium text-[#1F2420] dark:text-dark-text">₹{item.price}</span>
+                    </div>
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#756F67] dark:text-dark-muted">Platform Fee:</span>
+                      <span className="font-medium text-gray-500">-₹{item.platformFee}</span>
+                    </div>
+                    <div className="flex items-center justify-between pt-1 border-t border-[#E8E2D8] dark:border-dark-border text-[11px]">
+                      <span className="text-[#756F67] dark:text-dark-muted">Date:</span>
+                      <span className="text-[#756F67] dark:text-dark-muted">
                         {item.createdAt ? format(new Date(item.createdAt), "dd MMM yyyy, HH:mm") : "—"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="pt-0.5">
+                    {item.paymentStatus === "refund_pending" ? (
+                      <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        Refund Initiated
+                      </span>
+                    ) : item.paymentStatus === "refunded" || item.donorAmountState === "REFUNDED" ? (
+                      <span className="inline-flex items-center gap-1.5 text-gray-600 bg-gray-100 px-2.5 py-1 rounded-full border border-gray-300 text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-gray-400" />
+                        Refunded
+                      </span>
+                    ) : item.donorAmountState === "SETTLED" ? (
+                      <span className="inline-flex items-center gap-1.5 text-[#667052] bg-[#F4F5F0] px-2.5 py-1 rounded-full border border-[#CDD3C3] text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#667052]" />
+                        Settled to Bank
+                      </span>
+                    ) : item.donorAmountState === "CREDITED" ? (
+                      <span className="inline-flex items-center gap-1.5 text-blue-700 bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200 text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-blue-500" />
+                        Credited to ResQBite Ledger
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200 text-xs font-semibold">
+                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                        Pending Delivery
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

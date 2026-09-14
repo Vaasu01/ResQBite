@@ -166,101 +166,189 @@ export default function AdminClaimsPage() {
           {!claims.length ? (
             <EmptyState icon="📋" title="No claims found" />
           ) : (
-            <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-gray-200 text-sm">
-                <thead className="bg-gray-50">
-                  <tr>
-                    {[
-                      "Listing",
-                      "Recipient",
-                      "Delivery Agent",
-                      "Beneficiaries",
-                      "Status",
-                      "Created",
-                      "Actions",
-                    ].map((h) => (
-                      <th
-                        key={h}
-                        className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
-                      >
-                        {h}
-                      </th>
+            <>
+              {/* Desktop Table */}
+              <div className="hidden lg:block overflow-x-auto">
+                <table className="min-w-full divide-y divide-gray-200 text-sm">
+                  <thead className="bg-gray-50">
+                    <tr>
+                      {[
+                        "Listing",
+                        "Recipient",
+                        "Delivery Agent",
+                        "Beneficiaries",
+                        "Status",
+                        "Created",
+                        "Actions",
+                      ].map((h) => (
+                        <th
+                          key={h}
+                          className="px-4 py-3 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider whitespace-nowrap"
+                        >
+                          {h}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {claims.map((c) => (
+                      <tr key={c._id} className="hover:bg-gray-50">
+                        <td className="px-4 py-3 max-w-[180px]">
+                          <p className="font-medium text-gray-900 truncate">
+                            {c.listingId?.title || "—"}
+                          </p>
+                          <p className="text-xs text-gray-400 truncate">
+                            {c.listingId?.pickupAddress?.city}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 max-w-[150px]">
+                          <p className="text-gray-700 truncate">
+                            {c.ngoId?.organizationName || c.ngoId?.name || "—"}
+                          </p>
+                        </td>
+                        <td className="px-4 py-3 max-w-[140px]">
+                          {c.volunteerId ? (
+                            <p className="text-gray-700 truncate">{c.volunteerId.name}</p>
+                          ) : (
+                            <span className="text-gray-400 text-xs">Unassigned</span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 text-gray-500 text-center">
+                          {c.actualBeneficiaries ?? c.estimatedBeneficiaries ?? "—"}
+                        </td>
+                        <td className="px-4 py-3">
+                          <StatusBadge status={c.status} />
+                        </td>
+                        <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
+                          {format(new Date(c.createdAt), "dd MMM yyyy")}
+                        </td>
+                        <td className="px-4 py-3">
+                          <div className="flex gap-1.5 flex-wrap">
+                            {/* Assign volunteer — only on confirmed with no volunteer */}
+                            {c.status === "confirmed" && !c.volunteerId && (
+                              <Button
+                                size="xs"
+                                onClick={() => openAssignModal(c._id)}
+                              >
+                                <UserPlusIcon className="w-3.5 h-3.5 mr-1" />
+                                Assign
+                              </Button>
+                            )}
+
+                            {/* Cancel — pending or confirmed only */}
+                            {["pending", "confirmed"].includes(c.status) && (
+                              <Button
+                                size="xs"
+                                variant="danger"
+                                onClick={() => setCancelModal({ open: true, claimId: c._id })}
+                              >
+                                <XCircleIcon className="w-3.5 h-3.5 mr-1" />
+                                Cancel
+                              </Button>
+                            )}
+
+                            {/* Rejection Details Button */}
+                            {["rejected_at_pickup", "ngo_rejected", "rejected"].includes(c.status) && (
+                              <button
+                                type="button"
+                                onClick={() => setRejectionModal({ open: true, claim: c })}
+                                className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#A64D45] hover:bg-[#1E4631] text-white transition-all cursor-pointer shadow-xs"
+                              >
+                                Rejection Details
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
                     ))}
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {claims.map((c) => (
-                    <tr key={c._id} className="hover:bg-gray-50">
-                      <td className="px-4 py-3 max-w-[180px]">
-                        <p className="font-medium text-gray-900 truncate">
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile / Tablet Stacked Cards */}
+              <div className="lg:hidden divide-y divide-gray-100">
+                {claims.map((c) => (
+                  <div key={c._id} className="p-4 space-y-3">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-sm text-gray-900 truncate">
                           {c.listingId?.title || "—"}
                         </p>
-                        <p className="text-xs text-gray-400 truncate">
-                          {c.listingId?.pickupAddress?.city}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 max-w-[150px]">
-                        <p className="text-gray-700 truncate">
-                          {c.ngoId?.organizationName || c.ngoId?.name || "—"}
-                        </p>
-                      </td>
-                      <td className="px-4 py-3 max-w-[140px]">
-                        {c.volunteerId ? (
-                          <p className="text-gray-700 truncate">{c.volunteerId.name}</p>
-                        ) : (
-                          <span className="text-gray-400 text-xs">Unassigned</span>
+                        {c.listingId?.pickupAddress?.city && (
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            📍 {c.listingId.pickupAddress.city}
+                          </p>
                         )}
-                      </td>
-                      <td className="px-4 py-3 text-gray-500 text-center">
-                        {c.actualBeneficiaries ?? c.estimatedBeneficiaries ?? "—"}
-                      </td>
-                      <td className="px-4 py-3">
-                        <StatusBadge status={c.status} />
-                      </td>
-                      <td className="px-4 py-3 text-xs text-gray-400 whitespace-nowrap">
-                        {format(new Date(c.createdAt), "dd MMM yyyy")}
-                      </td>
-                      <td className="px-4 py-3">
-                        <div className="flex gap-1.5 flex-wrap">
-                          {/* Assign volunteer — only on confirmed with no volunteer */}
-                          {c.status === "confirmed" && !c.volunteerId && (
-                            <Button
-                              size="xs"
-                              onClick={() => openAssignModal(c._id)}
-                            >
-                              <UserPlusIcon className="w-3.5 h-3.5 mr-1" />
-                              Assign
-                            </Button>
-                          )}
+                      </div>
+                      <StatusBadge status={c.status} />
+                    </div>
 
-                          {/* Cancel — pending or confirmed only */}
-                          {["pending", "confirmed"].includes(c.status) && (
-                            <Button
-                              size="xs"
-                              variant="danger"
-                              onClick={() => setCancelModal({ open: true, claimId: c._id })}
-                            >
-                              <XCircleIcon className="w-3.5 h-3.5 mr-1" />
-                              Cancel
-                            </Button>
-                          )}
+                    <div className="p-3 bg-gray-50 rounded-xl text-xs space-y-1.5">
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500">Recipient (NGO):</span>
+                        <span className="font-medium text-gray-800 truncate max-w-[180px]">
+                          {c.ngoId?.organizationName || c.ngoId?.name || "—"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500">Delivery Agent:</span>
+                        <span className="font-medium text-gray-800">
+                          {c.volunteerId ? c.volunteerId.name : <span className="text-gray-400">Unassigned</span>}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="text-gray-500">Beneficiaries:</span>
+                        <span className="font-medium text-gray-800">
+                          {c.actualBeneficiaries ?? c.estimatedBeneficiaries ?? "—"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] pt-1 border-t border-gray-200">
+                        <span className="text-gray-400">Created:</span>
+                        <span className="text-gray-500">
+                          {format(new Date(c.createdAt), "dd MMM yyyy")}
+                        </span>
+                      </div>
+                    </div>
 
-                          {/* Rejection Details Button */}
-                          {["rejected_at_pickup", "ngo_rejected", "rejected"].includes(c.status) && (
-                            <button
-                              type="button"
-                              onClick={() => setRejectionModal({ open: true, claim: c })}
-                              className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#A64D45] hover:bg-[#1E4631] text-white transition-all cursor-pointer shadow-xs"
-                            >
-                              Rejection Details
-                            </button>
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                    <div className="flex items-center gap-2 flex-wrap pt-1">
+                      {/* Assign volunteer — only on confirmed with no volunteer */}
+                      {c.status === "confirmed" && !c.volunteerId && (
+                        <Button
+                          size="xs"
+                          onClick={() => openAssignModal(c._id)}
+                        >
+                          <UserPlusIcon className="w-3.5 h-3.5 mr-1" />
+                          Assign
+                        </Button>
+                      )}
+
+                      {/* Cancel — pending or confirmed only */}
+                      {["pending", "confirmed"].includes(c.status) && (
+                        <Button
+                          size="xs"
+                          variant="danger"
+                          onClick={() => setCancelModal({ open: true, claimId: c._id })}
+                        >
+                          <XCircleIcon className="w-3.5 h-3.5 mr-1" />
+                          Cancel
+                        </Button>
+                      )}
+
+                      {/* Rejection Details Button */}
+                      {["rejected_at_pickup", "ngo_rejected", "rejected"].includes(c.status) && (
+                        <button
+                          type="button"
+                          onClick={() => setRejectionModal({ open: true, claim: c })}
+                          className="px-2.5 py-1 text-xs font-semibold rounded-lg bg-[#A64D45] hover:bg-[#1E4631] text-white transition-all cursor-pointer shadow-xs"
+                        >
+                          Rejection Details
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+
               {totalPages > 1 && (
                 <Pagination
                   page={page}
@@ -270,7 +358,7 @@ export default function AdminClaimsPage() {
                   hasPrev={hasPrev}
                 />
               )}
-            </div>
+            </>
           )}
         </div>
       )}

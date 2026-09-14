@@ -195,7 +195,7 @@ export default function VolunteerDeliveriesPage() {
 
       {/* Tabs & Search Bar Row */}
       <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto">
+        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full">
           {[
             { key: "", label: "All Deliveries" },
             { key: "in_progress", label: "In Progress" },
