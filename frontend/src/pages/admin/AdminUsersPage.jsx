@@ -113,7 +113,7 @@ export default function AdminUsersPage() {
   };
 
   return (
-    <div className="space-y-6 animate-fade-up">
+    <div className="space-y-6 animate-fade-up w-full min-w-0 max-w-full">
       {pageError && (
         <Alert
           type="error"
@@ -134,9 +134,9 @@ export default function AdminUsersPage() {
       </div>
 
       {/* ── 2. Filter Bar (Role & Status tabs side-by-side) ──────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3 w-full min-w-0">
         {/* Role Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap w-full sm:w-auto min-w-0 pb-1 sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "", label: "All Roles" },
             { key: "donor", label: "Donors" },
@@ -148,7 +148,7 @@ export default function AdminUsersPage() {
               key={tab.key}
               onClick={() => { setRoleFilter(tab.key); goToPage(1); }}
               className={clsx(
-                "px-3.5 py-1.5 text-xs rounded-xl whitespace-nowrap transition-all cursor-pointer",
+                "flex-shrink-0 px-3.5 py-1.5 text-xs rounded-xl whitespace-nowrap transition-all cursor-pointer",
                 roleFilter === tab.key
                   ? "bg-[#E5ECE7] text-[#1E4631] dark:bg-dark-surface dark:text-dark-text border border-[#C2D4C8] font-semibold shadow-xs"
                   : "text-[#756F67] dark:text-dark-muted hover:bg-white dark:hover:bg-dark-card hover:text-[#1F2420] font-medium"
@@ -160,7 +160,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 sm:pb-0">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap w-full sm:w-auto min-w-0 pb-1 sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "", label: "All Statuses" },
             { key: "active", label: "Active" },
@@ -172,7 +172,7 @@ export default function AdminUsersPage() {
               key={tab.key}
               onClick={() => { setStatusFilter(tab.key); goToPage(1); }}
               className={clsx(
-                "px-3.5 py-1.5 text-xs rounded-xl whitespace-nowrap transition-all cursor-pointer",
+                "flex-shrink-0 px-3.5 py-1.5 text-xs rounded-xl whitespace-nowrap transition-all cursor-pointer",
                 statusFilter === tab.key
                   ? "bg-[#E5ECE7] text-[#1E4631] dark:bg-dark-surface dark:text-dark-text border border-[#C2D4C8] font-semibold shadow-xs"
                   : "text-[#756F67] dark:text-dark-muted hover:bg-white dark:hover:bg-dark-card hover:text-[#1F2420] font-medium"
@@ -210,13 +210,13 @@ export default function AdminUsersPage() {
 
       {/* ── 4. User Table ─────────────────────────────────────────────────── */}
       {loading ? <PageLoader /> : (
-        <div className="bg-white dark:bg-dark-card rounded-2xl border border-[#E8E2D8] dark:border-dark-border shadow-xs overflow-hidden">
+        <div className="bg-white dark:bg-dark-card rounded-2xl border border-[#E8E2D8] dark:border-dark-border shadow-xs overflow-hidden w-full min-w-0">
           {!users.length ? (
             <EmptyState icon="👤" title="No users found" description="Try adjusting your filters." />
           ) : (
             <>
               {/* Desktop Table */}
-              <div className="hidden md:block overflow-x-auto">
+              <div className="hidden lg:block overflow-x-auto">
                 <table className="min-w-full divide-y divide-[#E8E2D8] dark:divide-dark-border text-xs">
                   <thead className="bg-[#FAF7F2] dark:bg-dark-surface/60">
                     <tr>
@@ -340,7 +340,7 @@ export default function AdminUsersPage() {
               </div>
 
               {/* Mobile Stacked Cards */}
-              <div className="md:hidden divide-y divide-[#E8E2D8] dark:divide-dark-border">
+              <div className="lg:hidden divide-y divide-[#E8E2D8] dark:divide-dark-border">
                 {users.map((u) => {
                   const st = statusConfig[u.status] || { dot: "bg-gray-400", text: "text-[#756F67]", label: u.status };
                   return (
@@ -350,13 +350,13 @@ export default function AdminUsersPage() {
                         <div className="flex-1 min-w-0">
                           <Link
                             to={`/admin/users/${u._id}`}
-                            className="font-semibold text-sm text-[#1F2420] dark:text-dark-text hover:text-[#1E4631] transition-colors"
+                            className="font-semibold text-sm text-[#1F2420] dark:text-dark-text hover:text-[#1E4631] transition-colors truncate block"
                           >
                             {u.name}
                           </Link>
-                          <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5">{u.email}</p>
+                          <p className="text-xs text-[#756F67] dark:text-dark-muted mt-0.5 truncate">{u.email}</p>
                           {u.organizationName && (
-                            <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 italic">
+                            <p className="text-[11px] text-[#756F67] dark:text-dark-muted mt-0.5 italic truncate">
                               {u.organizationName === "RescueBite HQ" ? "Administrator" : u.organizationName}
                             </p>
                           )}
