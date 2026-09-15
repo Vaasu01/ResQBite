@@ -7,7 +7,7 @@ import { StatusBadge, Badge } from "@components/ui/Badge.jsx";
 import { Pagination } from "@components/ui/Pagination.jsx";
 import { ConfirmModal } from "@components/ui/Modal.jsx";
 import { PageLoader } from "@components/ui/Spinner.jsx";
-import { EmptyState } from "@components/ui/EmptyState.jsx";
+import { EmptyState, PageErrorState } from "@components/ui/EmptyState.jsx";
 import { usePagination } from "@hooks/usePagination.js";
 import {
   DocumentCheckIcon,
@@ -98,6 +98,19 @@ export default function NgoClaimsPage() {
     statusFilter === "expired" ? "Expired" :
     statusFilter === "rejected" ? "Rejected" :
     statusFilter === "cancelled" ? "Cancelled" : "Claims";
+
+  if (!claims.length && pageError && !loading) {
+    return (
+      <PageErrorState
+        title={pageError}
+        onRetry={() => {
+          setPageError("");
+          setLoading(true);
+          fetchClaims();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-up max-w-[1200px] mx-auto">

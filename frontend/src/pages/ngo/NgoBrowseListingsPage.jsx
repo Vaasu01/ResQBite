@@ -7,7 +7,7 @@ import { ListingCard } from "@components/listings/ListingCard.jsx";
 import { ListingFilters } from "@components/listings/ListingFilters.jsx";
 import { Pagination } from "@components/ui/Pagination.jsx";
 import { PageLoader } from "@components/ui/Spinner.jsx";
-import { EmptyState } from "@components/ui/EmptyState.jsx";
+import { EmptyState, PageErrorState } from "@components/ui/EmptyState.jsx";
 import { Modal } from "@components/ui/Modal.jsx";
 import { Button } from "@components/ui/Button.jsx";
 import { Input } from "@components/ui/Input.jsx";
@@ -138,6 +138,19 @@ export default function NgoBrowseListingsPage() {
       setClaiming(false);
     }
   };
+
+  if (!listings.length && pageError && !loading) {
+    return (
+      <PageErrorState
+        title={pageError}
+        onRetry={() => {
+          setPageError("");
+          setLoading(true);
+          fetchListings();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-up max-w-[1200px] mx-auto">

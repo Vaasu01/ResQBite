@@ -8,7 +8,7 @@ const apiClient = axios.create({
   baseURL: BASE_URL,
   withCredentials: true, // Send cookies (refresh token)
   headers: { "Content-Type": "application/json" },
-  timeout: 15000,
+  timeout: 30000,
 });
 
 // ─── Request Interceptor: Attach access token (prioritize tab-isolated sessionStorage) ───
@@ -93,6 +93,17 @@ apiClient.interceptors.response.use(
       } finally {
         isRefreshing = false;
       }
+    }
+
+    // Automatic 1-time retry for transient network glitches / timeouts / 502/503/504 on safe GET requests
+    if (
+      isSafeMethod &&
+      !originalRequest._retryCount &&
+      (!error.response || [408, 502, 503, 504].includes(error.response.status))
+    ) {
+      originalRequest._retryCount = 1;
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      return apiClient(originalRequest);
     }
 
     return Promise.reject(error);

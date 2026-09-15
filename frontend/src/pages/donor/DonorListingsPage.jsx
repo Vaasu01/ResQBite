@@ -8,7 +8,7 @@ import { StatusBadge } from "@components/ui/Badge.jsx";
 import { Pagination } from "@components/ui/Pagination.jsx";
 import { ConfirmModal, Modal } from "@components/ui/Modal.jsx";
 import { PageLoader } from "@components/ui/Spinner.jsx";
-import { EmptyState } from "@components/ui/EmptyState.jsx";
+import { EmptyState, PageErrorState } from "@components/ui/EmptyState.jsx";
 import { Textarea } from "@components/ui/Textarea.jsx";
 import { usePagination } from "@hooks/usePagination.js";
 import {
@@ -216,6 +216,19 @@ export default function DonorListingsPage() {
   const totalFiltered = filteredListings.length;
   const totalPages = Math.ceil(totalFiltered / limit) || 1;
   const paginatedListings = filteredListings.slice((page - 1) * limit, page * limit);
+
+  if (!listings.length && pageError && !loading) {
+    return (
+      <PageErrorState
+        title={pageError}
+        onRetry={() => {
+          setPageError("");
+          setLoading(true);
+          fetchListings(false);
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-up">

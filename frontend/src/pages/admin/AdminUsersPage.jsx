@@ -5,7 +5,7 @@ import { adminService } from "@services/adminService.js";
 import { Pagination } from "@components/ui/Pagination.jsx";
 import { ConfirmModal } from "@components/ui/Modal.jsx";
 import { PageLoader } from "@components/ui/Spinner.jsx";
-import { EmptyState } from "@components/ui/EmptyState.jsx";
+import { EmptyState, PageErrorState } from "@components/ui/EmptyState.jsx";
 import { usePagination } from "@hooks/usePagination.js";
 import { useDebounce } from "@hooks/useDebounce.js";
 import { format } from "date-fns";
@@ -111,6 +111,19 @@ export default function AdminUsersPage() {
       setActionLoading(false);
     }
   };
+
+  if (!users.length && pageError && !loading) {
+    return (
+      <PageErrorState
+        title={pageError}
+        onRetry={() => {
+          setPageError("");
+          setLoading(true);
+          fetchUsers();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6 animate-fade-up w-full min-w-0 max-w-full">

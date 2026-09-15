@@ -9,7 +9,7 @@ import { StatusBadge } from "@components/ui/Badge.jsx";
 import { Pagination } from "@components/ui/Pagination.jsx";
 import { Modal, ConfirmModal } from "@components/ui/Modal.jsx";
 import { PageLoader } from "@components/ui/Spinner.jsx";
-import { EmptyState } from "@components/ui/EmptyState.jsx";
+import { EmptyState, PageErrorState } from "@components/ui/EmptyState.jsx";
 import { Alert } from "@components/ui/Alert.jsx";
 import { usePagination } from "@hooks/usePagination.js";
 import { useDebounce } from "@hooks/useDebounce.js";
@@ -124,6 +124,19 @@ export default function AdminClaimsPage() {
       setCancelling(false);
     }
   };
+
+  if (!claims.length && pageError && !loading) {
+    return (
+      <PageErrorState
+        title={pageError}
+        onRetry={() => {
+          setPageError("");
+          setLoading(true);
+          fetchClaims();
+        }}
+      />
+    );
+  }
 
   return (
     <div className="space-y-5">

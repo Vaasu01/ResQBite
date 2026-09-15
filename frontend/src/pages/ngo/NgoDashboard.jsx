@@ -5,7 +5,7 @@ import { listingService } from "@services/listingService.js";
 import { claimService } from "@services/claimService.js";
 import { StatCard } from "@components/ui/Card.jsx";
 import { Button } from "@components/ui/Button.jsx";
-import { EmptyState } from "@components/ui/EmptyState.jsx";
+import { EmptyState, PageErrorState } from "@components/ui/EmptyState.jsx";
 import { DashboardSkeleton } from "@components/ui/Skeleton.jsx";
 import { ListingCard } from "@components/listings/ListingCard.jsx";
 import { useAuth } from "@contexts/AuthContext.jsx";
@@ -72,6 +72,7 @@ export default function NgoDashboard() {
   }, [fetchDashboardData]);
 
   if (loading) return <DashboardSkeleton statCount={3} showCharts={false} showTable={false} />;
+  if (error && !listings.length && !claims.length) return <PageErrorState title={error} onRetry={fetchDashboardData} />;
 
   const todayStr = new Date().toDateString();
   const claimedToday = claims.filter((c) => c.createdAt && new Date(c.createdAt).toDateString() === todayStr).length;

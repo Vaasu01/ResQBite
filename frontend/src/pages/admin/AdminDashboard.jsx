@@ -4,6 +4,7 @@ import { adminService } from "@services/adminService.js";
 import { SectionCard } from "@components/ui/Card.jsx";
 import { Button } from "@components/ui/Button.jsx";
 import { Alert } from "@components/ui/Alert.jsx";
+import { PageErrorState } from "@components/ui/EmptyState.jsx";
 import { DashboardSkeleton } from "@components/ui/Skeleton.jsx";
 import { useAuth } from "@contexts/AuthContext.jsx";
 import {
@@ -20,7 +21,9 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  useEffect(() => {
+  const loadDashboard = () => {
+    setLoading(true);
+    setError("");
     Promise.all([
       adminService.getOverview(),
       adminService.getUsers({ status: "pending", limit: 5 }),
@@ -31,10 +34,14 @@ export default function AdminDashboard() {
       })
       .catch(() => setError("Failed to load dashboard data."))
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadDashboard();
   }, []);
 
   if (loading) return <DashboardSkeleton statCount={4} showCharts={false} showTable={false} />;
-  if (error) return <Alert type="error" message={error} />;
+  if (error) return <PageErrorState title={error} onRetry={loadDashboard} />;
 
   const activeUsers   = (data.users?.byStatus || []).find((s) => s.status === "active")?.count || 0;
   const totalListings = data.listings.byStatus.reduce((s, r) => s + r.count, 0);
