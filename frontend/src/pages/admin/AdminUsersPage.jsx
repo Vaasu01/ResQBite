@@ -147,9 +147,9 @@ export default function AdminUsersPage() {
       </div>
 
       {/* ── 2. Filter Bar (Role & Status tabs side-by-side) ──────────────── */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3 w-full min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4 border-b border-[#E8E2D8] dark:border-dark-border pb-3 w-full min-w-0 max-w-full overflow-hidden">
         {/* Role Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap w-full sm:w-auto min-w-0 pb-1 sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap w-full sm:w-auto min-w-0 max-w-full pb-1 sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "", label: "All Roles" },
             { key: "donor", label: "Donors" },
@@ -173,7 +173,7 @@ export default function AdminUsersPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap w-full sm:w-auto min-w-0 pb-1 sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap w-full sm:w-auto min-w-0 max-w-full pb-1 sm:pb-0 scroll-smooth [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "", label: "All Statuses" },
             { key: "active", label: "Active" },
@@ -198,7 +198,7 @@ export default function AdminUsersPage() {
       </div>
 
       {/* ── 3. Search Bar & Reset ─────────────────────────────────────────── */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 w-full min-w-0 max-w-full">
         <div className="relative w-full sm:w-80">
           <MagnifyingGlassIcon className="w-4 h-4 text-[#756F67] dark:text-dark-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input

@@ -76,7 +76,7 @@ export default function AppLayout() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] dark:bg-dark-bg flex flex-col transition-colors duration-200">
+    <div className="min-h-screen bg-[#FAF7F2] dark:bg-dark-bg flex flex-col transition-colors duration-200 w-full max-w-full overflow-x-hidden">
       {/* ── Fixed top navbar ──────────────────────────────────────────────── */}
       <Navbar onMenuToggle={() => setSidebarOpen((o) => !o)} />
 
@@ -93,15 +93,15 @@ export default function AppLayout() {
       )}
 
       {/* ── Everything below navbar ───────────────────────────────────────── */}
-      <div className="flex flex-1 pt-16">
+      <div className="flex flex-1 pt-16 w-full max-w-full min-w-0">
         {/* Sidebar */}
         <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
         {/* Main content */}
-        <main className="flex-1 lg:pl-64 min-h-0 flex flex-col">
+        <main className="flex-1 lg:pl-64 min-h-0 flex flex-col w-full max-w-full min-w-0 overflow-x-hidden">
           {/* Email verification banner removed — email is verified at registration via OTP */}
 
-          <div className="flex-1 p-3.5 sm:p-6 max-w-7xl mx-auto w-full page-enter">
+          <div className="flex-1 p-3.5 sm:p-6 max-w-7xl mx-auto w-full min-w-0 page-enter">
             <ErrorBoundary
               key={errorBoundaryKey}
               fallback={
