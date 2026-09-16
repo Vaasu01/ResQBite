@@ -93,9 +93,9 @@ export const env = {
   COOKIE_SECRET: optional("COOKIE_SECRET", "fallback_cookie_secret"),
 
   RATE_LIMIT_WINDOW_MS: parseInt(optional("RATE_LIMIT_WINDOW_MS", "900000"), 10),
-  RATE_LIMIT_MAX:       parseInt(optional("RATE_LIMIT_MAX", "100"), 10),
+  RATE_LIMIT_MAX:       parseInt(optional("RATE_LIMIT_MAX", "2000"), 10),
   /** express-slow-down: start delaying after this many req in window */
-  SLOW_DOWN_AFTER: parseInt(optional("SLOW_DOWN_AFTER", "50"), 10),
+  SLOW_DOWN_AFTER: parseInt(optional("SLOW_DOWN_AFTER", "1000"), 10),
 
   // ─── Auth token expiry ───────────────────────────────────────────────────────
   PASSWORD_RESET_EXPIRES_MINUTES: parseInt(

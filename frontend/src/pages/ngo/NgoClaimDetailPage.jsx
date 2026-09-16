@@ -549,65 +549,67 @@ export default function NgoClaimDetailPage() {
       </div>
 
       {/* Dynamic 4-Step Progress Card with Timestamps */}
-      <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-5 sm:p-6">
-        <div className="w-full flex items-start justify-between px-1 sm:px-4">
-          {steps.map((step, i) => {
-            const isLast = i === steps.length - 1;
-            const nextDone = steps[i + 1]?.done;
+      <div className="bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border rounded-2xl shadow-[0_4px_16px_rgba(28,28,27,0.05)] p-5 sm:p-6 overflow-hidden">
+        <div className="overflow-x-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden py-1">
+          <div className="min-w-[480px] sm:min-w-full w-full flex items-start justify-between px-1 sm:px-4">
+            {steps.map((step, i) => {
+              const isLast = i === steps.length - 1;
+              const nextDone = steps[i + 1]?.done;
 
-            return (
-              <div key={step.key} className={clsx("flex items-start", !isLast && "flex-1")}>
-                <div className="flex flex-col items-center relative z-10 flex-shrink-0 min-w-[65px] sm:min-w-[80px]">
-                  <div className={clsx(
-                    "w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold transition-all shadow-xs",
-                    step.isRejected
-                      ? "bg-[#A64D45] text-white"
-                      : step.isCancelled || step.isExpired
-                      ? "bg-[#756F67] text-white"
-                      : step.done
-                      ? "bg-[#667052] text-white"
-                      : claim.status === step.key
-                      ? "bg-[#173D29] text-white"
-                      : "bg-white dark:bg-dark-surface border-2 border-[#E8E2D8] dark:border-dark-border text-[#756F67]"
-                  )}>
-                    {step.isRejected ? "✕" : step.isCancelled || step.isExpired ? "✕" : step.done ? "✓" : i + 1}
+              return (
+                <div key={step.key} className={clsx("flex items-start", !isLast && "flex-1")}>
+                  <div className="flex flex-col items-center relative z-10 flex-shrink-0 min-w-[65px] sm:min-w-[80px]">
+                    <div className={clsx(
+                      "w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold transition-all shadow-xs",
+                      step.isRejected
+                        ? "bg-[#A64D45] text-white"
+                        : step.isCancelled || step.isExpired
+                        ? "bg-[#756F67] text-white"
+                        : step.done
+                        ? "bg-[#667052] text-white"
+                        : claim.status === step.key
+                        ? "bg-[#173D29] text-white"
+                        : "bg-white dark:bg-dark-surface border-2 border-[#E8E2D8] dark:border-dark-border text-[#756F67]"
+                    )}>
+                      {step.isRejected ? "✕" : step.isCancelled || step.isExpired ? "✕" : step.done ? "✓" : i + 1}
+                    </div>
+                    <span className={clsx(
+                      "text-xs mt-1.5 font-semibold tracking-tight whitespace-nowrap text-center",
+                      step.isRejected
+                        ? "text-[#A64D45]"
+                        : step.isCancelled || step.isExpired
+                        ? "text-[#756F67]"
+                        : step.done
+                        ? "text-[#667052]"
+                        : claim.status === step.key
+                        ? "text-[#1E4631]"
+                        : "text-[#756F67]"
+                    )}>
+                      {step.label}
+                    </span>
+                    {step.time ? (
+                      <span className="text-[11px] mt-0.5 text-[#756F67] dark:text-dark-muted font-mono font-medium whitespace-nowrap text-center">
+                        {step.time}
+                      </span>
+                    ) : (
+                      <span className="text-[11px] mt-0.5 text-transparent select-none font-mono">
+                        -
+                      </span>
+                    )}
                   </div>
-                  <span className={clsx(
-                    "text-xs mt-1.5 font-semibold tracking-tight whitespace-nowrap text-center",
-                    step.isRejected
-                      ? "text-[#A64D45]"
-                      : step.isCancelled || step.isExpired
-                      ? "text-[#756F67]"
-                      : step.done
-                      ? "text-[#667052]"
-                      : claim.status === step.key
-                      ? "text-[#1E4631]"
-                      : "text-[#756F67]"
-                  )}>
-                    {step.label}
-                  </span>
-                  {step.time ? (
-                    <span className="text-[11px] mt-0.5 text-[#756F67] dark:text-dark-muted font-mono font-medium whitespace-nowrap text-center">
-                      {step.time}
-                    </span>
-                  ) : (
-                    <span className="text-[11px] mt-0.5 text-transparent select-none font-mono">
-                      -
-                    </span>
+
+                  {!isLast && (
+                    <div className="flex-1 h-0.5 mx-2 relative top-[18px]">
+                      <div className={clsx(
+                        "w-full h-full transition-colors",
+                        nextDone || step.done ? (steps[i + 1]?.isRejected ? "bg-[#A64D45]" : steps[i + 1]?.isCancelled || steps[i + 1]?.isExpired ? "bg-[#756F67]" : "bg-[#667052]") : "bg-[#E8E2D8] dark:bg-dark-border"
+                      )} />
+                    </div>
                   )}
                 </div>
-
-                {!isLast && (
-                  <div className="flex-1 h-0.5 mx-2 relative top-[18px]">
-                    <div className={clsx(
-                      "w-full h-full transition-colors",
-                      nextDone || step.done ? (steps[i + 1]?.isRejected ? "bg-[#A64D45]" : steps[i + 1]?.isCancelled || steps[i + 1]?.isExpired ? "bg-[#756F67]" : "bg-[#667052]") : "bg-[#E8E2D8] dark:bg-dark-border"
-                    )} />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       </div>
 

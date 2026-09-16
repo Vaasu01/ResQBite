@@ -50,16 +50,25 @@ export default function VolunteerDashboard() {
     ? { lat: user.location.coordinates[1], lng: user.location.coordinates[0] }
     : DEFAULT_MAP_CENTER);
 
+  const activeCoordsRef = useRef(activeCoords);
+  useEffect(() => {
+    activeCoordsRef.current = activeCoords;
+  }, [activeCoords]);
+
+  const hasLoadedRef = useRef(false);
+
   const fetchData = useCallback(async (silent = false) => {
-    if (!silent) {
+    const isInitial = !hasLoadedRef.current;
+    if (!silent && isInitial) {
       setLoading(true);
       setPageError("");
     }
+    const currentCoords = activeCoordsRef.current || DEFAULT_MAP_CENTER;
     try {
       const [sRes, allClaimsRes, openTasksRes, tRes] = await Promise.all([
         claimService.getVolunteerStats(),
         claimService.getAll({ limit: 10, sort: "createdAt:desc" }),
-        claimService.getOpenTasks({ lat: activeCoords.lat, lng: activeCoords.lng, radius: 18 }),
+        claimService.getOpenTasks({ lat: currentCoords.lat, lng: currentCoords.lng, radius: 18 }),
         walletService.getTransactions({ limit: 100 }),
       ]);
 
@@ -86,12 +95,12 @@ export default function VolunteerDashboard() {
             ? ngoCoords[0]
             : pickupLng ? pickupLng : null;
 
-          const dist1 = calculateRoadDistanceKm(activeCoords.lat, activeCoords.lng, pickupLat, pickupLng);
+          const dist1 = calculateRoadDistanceKm(currentCoords.lat, currentCoords.lng, pickupLat, pickupLng);
           const dist2 = calculateRoadDistanceKm(pickupLat, pickupLng, ngoLat, ngoLng);
-          const dist3 = calculateRoadDistanceKm(ngoLat, ngoLng, activeCoords.lat, activeCoords.lng);
+          const dist3 = calculateRoadDistanceKm(ngoLat, ngoLng, currentCoords.lat, currentCoords.lng);
           const oneWayKm = Math.round((dist1 + dist2) * 10) / 10;
           const roundTripKm = Math.round((dist1 + dist2 + dist3) * 10) / 10;
-          const volScore = calculateVolunteerMatchScore({ ...t, distanceKm: oneWayKm }, activeCoords);
+          const volScore = calculateVolunteerMatchScore({ ...t, distanceKm: oneWayKm }, currentCoords);
 
           return {
             ...t,
@@ -112,20 +121,46 @@ export default function VolunteerDashboard() {
         });
 
       setAvailableTasks(processedOpen);
+      hasLoadedRef.current = true;
     } catch {
-      if (!silent) setPageError("Failed to load dashboard data.");
+      if (isInitial) setPageError("Failed to load dashboard data.");
     } finally {
-      if (!silent) setLoading(false);
+      if (isInitial) setLoading(false);
     }
-  }, [activeCoords.lat, activeCoords.lng, radiusKm]);
+  }, [radiusKm]);
 
   useEffect(() => {
     fetchData();
     const interval = setInterval(() => {
       fetchData(true);
-    }, 4000);
+    }, 10000);
     return () => clearInterval(interval);
   }, [fetchData]);
+
+  // If GPS coordinates become available or change significantly (>1km), refresh tasks silently
+  const prevCoordsRef = useRef(null);
+  useEffect(() => {
+    if (!coords?.lat || !coords?.lng) return;
+    if (!prevCoordsRef.current) {
+      prevCoordsRef.current = coords;
+      if (hasLoadedRef.current) {
+        fetchData(true);
+      }
+    } else {
+      const movedKm = calculateRoadDistanceKm(
+        prevCoordsRef.current.lat,
+        prevCoordsRef.current.lng,
+        coords.lat,
+        coords.lng
+      );
+      if (movedKm > 1.0) {
+        prevCoordsRef.current = coords;
+        if (hasLoadedRef.current) {
+          fetchData(true);
+        }
+      }
+    }
+  }, [coords, fetchData]);
 
   const lastUpdateRef = useRef(0);
 
@@ -133,7 +168,7 @@ export default function VolunteerDashboard() {
   useEffect(() => {
     if (!coords?.lat || !coords?.lng) return;
     const now = Date.now();
-    if (now - lastUpdateRef.current < 4000) return;
+    if (now - lastUpdateRef.current < 10000) return;
     lastUpdateRef.current = now;
 
     authService.updateProfile({

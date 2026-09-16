@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { claimService } from "@services/claimService.js";
 import { Card } from "@components/ui/Card.jsx";
@@ -37,6 +37,13 @@ export default function VolunteerTasksPage() {
   // Active coordinates: strictly current GPS fix, no profile/default fallback
   const activeCoords = isGpsAvailable && coords ? coords : null;
 
+  const activeCoordsRef = useRef(activeCoords);
+  useEffect(() => {
+    activeCoordsRef.current = activeCoords;
+  }, [activeCoords]);
+
+  const hasLoadedRef = useRef(false);
+
   useEffect(() => {
     getLocation();
   }, [getLocation]);
@@ -44,18 +51,20 @@ export default function VolunteerTasksPage() {
   const [activeTask, setActiveTask] = useState(null);
 
   const fetchTasks = useCallback(async (silent = false) => {
-    if (!activeCoords) {
+    const currentCoords = activeCoordsRef.current;
+    if (!currentCoords) {
       setTasks([]);
       setLoading(false);
       return;
     }
-    if (!silent) {
+    const isInitial = !hasLoadedRef.current;
+    if (!silent && isInitial) {
       setLoading(true);
       setPageError("");
     }
     try {
       const [resOpen, resMyClaims] = await Promise.all([
-        claimService.getOpenTasks({ lat: activeCoords.lat, lng: activeCoords.lng, radius: 20 }),
+        claimService.getOpenTasks({ lat: currentCoords.lat, lng: currentCoords.lng, radius: 20 }),
         claimService.getAll({ limit: 20 }).catch(() => ({ data: { data: [] } }))
       ]);
 
@@ -78,12 +87,12 @@ export default function VolunteerTasksPage() {
             ? ngoCoords[0]
             : pickupLng ? pickupLng : null;
 
-          const dist1 = calculateRoadDistanceKm(activeCoords.lat, activeCoords.lng, pickupLat, pickupLng);
+          const dist1 = calculateRoadDistanceKm(currentCoords.lat, currentCoords.lng, pickupLat, pickupLng);
           const dist2 = calculateRoadDistanceKm(pickupLat, pickupLng, ngoLat, ngoLng);
-          const dist3 = calculateRoadDistanceKm(ngoLat, ngoLng, activeCoords.lat, activeCoords.lng);
+          const dist3 = calculateRoadDistanceKm(ngoLat, ngoLng, currentCoords.lat, currentCoords.lng);
           const oneWayKm = Math.round((dist1 + dist2) * 10) / 10;
           const roundTripKm = Math.round((dist1 + dist2 + dist3) * 10) / 10;
-          const volScore = calculateVolunteerMatchScore({ ...t, distanceKm: oneWayKm }, activeCoords);
+          const volScore = calculateVolunteerMatchScore({ ...t, distanceKm: oneWayKm }, currentCoords);
 
           return {
             ...t,
@@ -103,21 +112,42 @@ export default function VolunteerTasksPage() {
           return b.matchPercentage - a.matchPercentage;
         });
       setTasks(scoredTasks);
+      hasLoadedRef.current = true;
     } catch {
-      if (!silent) setPageError("Failed to load available tasks.");
+      if (isInitial) setPageError("Failed to load available tasks.");
     } finally {
-      if (!silent) setLoading(false);
+      if (isInitial) setLoading(false);
     }
-  }, [activeCoords]);
+  }, []);
 
   useEffect(() => {
     fetchTasks();
-    // Poll silently every 5s — tasks list doesn't need 2s refresh
     const interval = setInterval(() => {
       fetchTasks(true);
-    }, 5000);
+    }, 10000);
     return () => clearInterval(interval);
   }, [fetchTasks]);
+
+  // When GPS fix arrives or shifts by >1km, refresh tasks silently
+  const prevCoordsRef = useRef(null);
+  useEffect(() => {
+    if (!activeCoords) return;
+    if (!prevCoordsRef.current) {
+      prevCoordsRef.current = activeCoords;
+      fetchTasks(!hasLoadedRef.current ? false : true);
+    } else {
+      const movedKm = calculateRoadDistanceKm(
+        prevCoordsRef.current.lat,
+        prevCoordsRef.current.lng,
+        activeCoords.lat,
+        activeCoords.lng
+      );
+      if (movedKm > 1.0) {
+        prevCoordsRef.current = activeCoords;
+        fetchTasks(true);
+      }
+    }
+  }, [activeCoords, fetchTasks]);
 
   const handleAcceptTask = async () => {
     if (!assignModal.claimId) return;
@@ -184,7 +214,7 @@ export default function VolunteerTasksPage() {
           title="GPS required"
           description="Turn on your device location to view live tasks."
         />
-      ) : loading ? (
+      ) : (loading && !tasks.length) ? (
         <PageLoader />
       ) : !tasks.length ? (
         <EmptyState
