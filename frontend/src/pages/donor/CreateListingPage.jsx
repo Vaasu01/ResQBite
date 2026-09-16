@@ -269,7 +269,7 @@ function CreateListingContent() {
 
             <div>
               <Input
-                label="Price (₹) / unit of food"
+                label="Price (₹) / Unit of food"
                 type="number"
                 min={0}
                 step="1"
