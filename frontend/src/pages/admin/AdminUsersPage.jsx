@@ -95,6 +95,25 @@ export default function AdminUsersPage() {
   const handleConfirmAction = async () => {
     const { action, userId } = confirmModal;
     if (!action || !userId) return;
+
+    // Immediately close modal (0ms) so button cannot be pressed more times
+    setConfirmModal({ open: false, action: null, userId: null, label: "" });
+
+    // Optimistically update card status in local state immediately
+    if (action === "suspend") {
+      setUsers((prev) =>
+        prev.map((u) => (u._id === userId ? { ...u, status: "suspended" } : u))
+      );
+    } else if (action === "approve") {
+      setUsers((prev) =>
+        prev.map((u) => (u._id === userId ? { ...u, status: "active" } : u))
+      );
+    } else if (action === "reject") {
+      setUsers((prev) =>
+        prev.map((u) => (u._id === userId ? { ...u, status: "rejected" } : u))
+      );
+    }
+
     setActionLoading(true);
     setPageError("");
     try {
@@ -102,11 +121,10 @@ export default function AdminUsersPage() {
       if (action === "reject")  await adminService.rejectUser(userId);
       if (action === "suspend") await adminService.suspendUser(userId);
 
-      setConfirmModal({ open: false, action: null, userId: null, label: "" });
-      fetchUsers();
+      fetchUsers(true);
     } catch (err) {
-      setConfirmModal({ open: false, action: null, userId: null, label: "" });
       setPageError(err.response?.data?.message || `Failed to ${action} user.`);
+      fetchUsers(true);
     } finally {
       setActionLoading(false);
     }
@@ -388,7 +406,7 @@ export default function AdminUsersPage() {
                             {ROLE_LABELS[u.role] || u.role}
                           </p>
                         </div>
-                        <div>
+                        <div className="text-right">
                           <span className="text-[#756F67] dark:text-dark-muted">Joined</span>
                           <p className="font-semibold text-[#1F2420] dark:text-dark-text mt-0.5">
                             {format(new Date(u.createdAt), "dd MMM yyyy")}
@@ -423,9 +441,9 @@ export default function AdminUsersPage() {
                       </div>
 
                       {/* Actions */}
-                      <div className="pt-2 border-t border-[#EEEAE3] dark:border-dark-border">
+                      <div className="pt-2 border-t border-[#EEEAE3] dark:border-dark-border flex justify-end">
                         {u.status === "pending" ? (
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-center gap-2 w-full">
                             <button
                               type="button"
                               disabled={actionLoading}
@@ -446,7 +464,7 @@ export default function AdminUsersPage() {
                         ) : (
                           <Link
                             to={`/admin/users/${u._id}`}
-                            className="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text font-semibold text-xs hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
+                            className="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl bg-white dark:bg-dark-card border border-[#E8E2D8] dark:border-dark-border text-[#1F2420] dark:text-dark-text font-semibold text-xs hover:bg-[#E5ECE7] hover:border-[#C2D4C8] hover:text-[#1E4631] transition-all cursor-pointer shadow-xs"
                           >
                             <span>View Details</span>
                             <ArrowRightIcon className="w-3 h-3 text-[#756F67]" />

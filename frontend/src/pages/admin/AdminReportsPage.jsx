@@ -41,9 +41,11 @@ export default function AdminReportsPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const { page, limit, total, setTotal, goToPage, totalPages, hasNext, hasPrev } = usePagination(12);
 
-  const fetchReports = useCallback(async () => {
-    setLoading(true);
-    setPageError("");
+  const fetchReports = useCallback(async (silent = false) => {
+    if (!silent) {
+      setLoading(true);
+      setPageError("");
+    }
     try {
       const params = { page, limit };
       if (targetTypeFilter !== "all") params.targetType = targetTypeFilter;
@@ -53,9 +55,9 @@ export default function AdminReportsPage() {
       setReports(res.data.data || []);
       setTotal(res.data.meta?.total || 0);
     } catch {
-      setPageError("Failed to load reports.");
+      if (!silent) setPageError("Failed to load reports.");
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [page, limit, targetTypeFilter, statusFilter, debouncedSearch, setTotal]);
 
@@ -128,53 +130,54 @@ const getISOStringForPicker = (dateObj) => {
       return;
     }
 
-    const report = selectedReport;
-    const targetUser = report?.reportedUserId || {};
+    const reportToSuspend = selectedReport;
+    const targetUser = reportToSuspend?.reportedUserId || {};
     const roleLabel = ROLE_LABELS[targetUser.role] || "Recipient";
+    const suspendIso = new Date(toDate).toISOString();
+
+    // 1. Immediately dismiss modal (0ms) so admin cannot click multiple times
+    setShowSuspendForm(false);
+    setDetailModalOpen(false);
+    setSelectedReport(null);
+
+    // 2. Immediately update card status optimistically on screen
+    setReports((prev) =>
+      prev.map((r) => {
+        if (r._id !== reportToSuspend._id) return r;
+        const updatedTarget = typeof r.reportedUserId === "object" && r.reportedUserId
+          ? { ...r.reportedUserId, status: "suspended" }
+          : { status: "suspended" };
+        const updatedClaim = typeof r.claimId === "object" && r.claimId
+          ? {
+              ...r.claimId,
+              ngoId: typeof r.claimId.ngoId === "object" && r.claimId.ngoId
+                ? { ...r.claimId.ngoId, status: "suspended" }
+                : r.claimId.ngoId,
+              volunteerId: typeof r.claimId.volunteerId === "object" && r.claimId.volunteerId
+                ? { ...r.claimId.volunteerId, status: "suspended" }
+                : r.claimId.volunteerId,
+            }
+          : r.claimId;
+        return {
+          ...r,
+          status: "action_taken",
+          actionTaken: `${targetUser.role || "user"}_suspended`,
+          reportedUserId: updatedTarget,
+          claimId: updatedClaim,
+        };
+      })
+    );
 
     setActionLoading(true);
     try {
-      await reportService.suspendNgoFromReport(report._id, {
-        suspendedUntil: new Date(toDate).toISOString(),
+      await reportService.suspendNgoFromReport(reportToSuspend._id, {
+        suspendedUntil: suspendIso,
       });
-      // Optimistically update local state immediately — no waiting for refetch
-      if (selectedReport) {
-        setSelectedReport((prev) =>
-          prev
-            ? {
-                ...prev,
-                status: "action_taken",
-                reportedUserId:
-                  typeof prev.reportedUserId === "object" && prev.reportedUserId
-                    ? { ...prev.reportedUserId, status: "suspended" }
-                    : prev.reportedUserId,
-              }
-            : null
-        );
-      }
-      // Also update the reports list immediately without waiting
-      setReports((prev) =>
-        prev.map((r) =>
-          r._id === report._id
-            ? {
-                ...r,
-                status: "action_taken",
-                reportedUserId:
-                  typeof r.reportedUserId === "object" && r.reportedUserId
-                    ? { ...r.reportedUserId, status: "suspended" }
-                    : r.reportedUserId,
-              }
-            : r
-        )
-      );
-      setShowSuspendForm(false);
-      // Close modal immediately — no UI block waiting for server refetch
-      setDetailModalOpen(false);
-      setSelectedReport(null);
-      // Refetch silently in background to sync any server-side changes
-      fetchReports();
+      // Silently sync in background without showing full-page loader
+      fetchReports(true);
     } catch (err) {
-      setModalError(err.response?.data?.message || `Failed to suspend ${roleLabel}.`);
+      setPageError(err.response?.data?.message || `Failed to suspend ${roleLabel}.`);
+      fetchReports(true);
     } finally {
       setActionLoading(false);
     }

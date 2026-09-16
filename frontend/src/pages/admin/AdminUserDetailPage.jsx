@@ -66,10 +66,25 @@ export default function AdminUserDetailPage() {
   }, [fetchUser]);
 
   const runAction = async () => {
+    const { action } = actionModal;
+
+    // Immediately close modal (0ms) so button cannot be clicked multiple times
+    setActionModal({ open: false, action: "", label: "" });
+
+    // Optimistically update status
+    if (action === "suspend") {
+      setUser((prev) => (prev ? { ...prev, status: "suspended" } : prev));
+    } else if (action === "approve") {
+      setUser((prev) => (prev ? { ...prev, status: "active" } : prev));
+    } else if (action === "reject") {
+      setUser((prev) => (prev ? { ...prev, status: "rejected" } : prev));
+    } else if (action === "reactivate") {
+      setUser((prev) => (prev ? { ...prev, status: "active" } : prev));
+    }
+
     setActioning(true);
     setPageError("");
     try {
-      const { action } = actionModal;
       if (action === "approve")    await adminService.approveUser(id);
       if (action === "suspend")    await adminService.suspendUser(id);
       if (action === "reject")     await adminService.rejectUser(id);
@@ -79,11 +94,10 @@ export default function AdminUserDetailPage() {
         navigate("/admin/users");
         return;
       }
-      setActionModal({ open: false, action: "", label: "" });
-      fetchUser();
+      fetchUser(true);
     } catch (err) {
-      setActionModal({ open: false, action: "", label: "" });
       setPageError(err.response?.data?.message || "Action failed.");
+      fetchUser(true);
     } finally {
       setActioning(false);
     }

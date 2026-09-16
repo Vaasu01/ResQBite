@@ -298,7 +298,7 @@ export default function AdminSuspensionsPage() {
                     )}
                   </div>
 
-                  <div className="pt-1 flex justify-end">
+                  <div className="pt-2.5 border-t border-[#EEEAE3] dark:border-dark-border flex justify-end">
                     <button
                       type="button"
                       onClick={() => openHistoryModal(u)}
