@@ -227,7 +227,7 @@ const getISOStringForPicker = (dateObj) => {
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center flex-wrap gap-2 text-xs w-full sm:w-auto">
             {/* Target Type Filter */}
-            <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {[
                 { key: "all", label: "All Reports" },
                 { key: "ngo", label: "Against Recipients" },
@@ -249,7 +249,7 @@ const getISOStringForPicker = (dateObj) => {
             </div>
 
             {/* Status Filter */}
-            <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1">
+            <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {[
                 { key: "all", label: "All Statuses" },
                 { key: "pending", label: "Pending" },

@@ -116,7 +116,7 @@ export default function DonorClaimsPage() {
 
       {/* Tabs & Search Bar Row */}
       <div className="flex items-center justify-between flex-wrap gap-3 border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full">
+        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "all", label: "All Claims" },
             { key: "pending", label: "Pending" },

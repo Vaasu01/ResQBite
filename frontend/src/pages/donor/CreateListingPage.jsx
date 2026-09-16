@@ -442,7 +442,7 @@ function CreateListingContent() {
         isOpen={showDisclaimerModal}
         onClose={() => navigate("/donor/listings")}
         title="🍱 Before You List Food"
-        size="lg"
+        size="md"
         footer={
           <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5 sm:gap-3 w-full">
             <button

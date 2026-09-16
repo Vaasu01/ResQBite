@@ -18,7 +18,7 @@ export const ListingFilters = ({ onFilter }) => {
   ];
 
   return (
-    <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full pb-3 border-b border-[#E8E2D8] dark:border-dark-border">
+    <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full pb-3 border-b border-[#E8E2D8] dark:border-dark-border [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
       {dietaryTabs.map((tab) => {
         const isActive = dietary === tab.id;
         return (

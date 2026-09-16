@@ -267,7 +267,7 @@ export default function DonorListingsPage() {
 
       {/* Tabs & Search Bar Row */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-[#EEEAE3] dark:border-dark-border pb-3">
-        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full pb-1 sm:pb-0">
+        <div className="flex items-center gap-2 overflow-x-auto flex-nowrap max-w-full pb-1 sm:pb-0 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { key: "", label: "All Listings" },
             { key: "available", label: "Available" },

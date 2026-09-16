@@ -113,7 +113,7 @@ export default function AdminSuspensionsPage() {
         </div>
 
         {/* Role Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { label: "All Roles", value: "" },
             { label: "Volunteers", value: "volunteer" },
@@ -135,7 +135,7 @@ export default function AdminSuspensionsPage() {
         </div>
 
         {/* Status Filter Tabs */}
-        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { label: "All Statuses", value: "" },
             { label: "Active", value: "active" },
