@@ -483,11 +483,6 @@ export default function VolunteerDeliveriesPage() {
                       max: { value: maxBen, message: `Maximum limit is ${maxBen} beneficiaries` },
                     })}
                   />
-                  <PhotoUploadInput
-                    label="Proof Photo (optional)"
-                    onFileSelect={(file) => setProofFile(file || null)}
-                    hint="Drag & drop, browse files, or take photo with camera"
-                  />
                 </>
               )}
             </form>

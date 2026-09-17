@@ -38,6 +38,7 @@ const auditLogSchema = new Schema(
         // Claims
         "claim.submitted",
         "claim.confirmed",
+        "claim.paid_and_confirmed",
         "claim.rejected",
         "claim.volunteer_assigned",
         "claim.picked_up",
