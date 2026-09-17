@@ -262,6 +262,7 @@ export default function NgoListingDetailPage() {
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             });
+            setListing(prev => prev ? { ...prev, status: "claimed" } : prev);
             fetchListing();
           } catch (err) {
             console.error("[ClaimPayment] Verification error:", err);

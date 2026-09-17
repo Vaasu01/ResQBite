@@ -312,7 +312,7 @@ export default function VolunteerTaskDetailPage() {
     }).catch(() => {});
   }, [coords?.lat, coords?.lng]);
 
-  const { deviceGps, isDeviceGpsAvailable } = useDeliveryTracking(claim);
+  const { deviceGps, isDeviceGpsAvailable } = useDeliveryTracking(claim, (updated) => setClaim(updated));
 
   // Keep coords in a ref so handleRouteCalculated can read the latest GPS
   // without being in its dependency array (which would recompute the route
