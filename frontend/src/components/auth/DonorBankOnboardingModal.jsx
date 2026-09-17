@@ -23,7 +23,7 @@ export function DonorBankOnboardingModal({ isOpen, onClose, onSuccess, requireOt
   const [otpStatusMsg, setOtpStatusMsg] = useState("");
 
   const [form, setForm] = useState({
-    accountHolderName: user?.name || "",
+    accountHolderName: "",
     accountNumber: "",
     confirmAccountNumber: "",
     ifscCode: "",
