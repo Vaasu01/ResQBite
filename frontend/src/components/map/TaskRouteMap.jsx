@@ -65,10 +65,18 @@ function bezierArc(from, to, steps = 12) {
  *
  * Routing states (controlled by volunteer.status)
  * ──────────────────────────────────────────────
- * No volunteer (null) or delivered → Pickup → Dropoff (2 pts)
- * Assigned (not picked up)         → Vol → Pickup → Dropoff (3 pts)
- * Picked up                         → Vol → Dropoff (2 pts)
+ * No volunteer (null) or terminal  → Pickup → Dropoff (frozen static display)
+ * assigned                         → Vol(live) → Pickup   (live, recalculates on move >30m)
+ * picked_up                        → Vol(live) → Dropoff  (live, recalculates on move >30m)
+ *
+ * The frozen acceptance-time route (initialLat/Lng) is used ONLY for the
+ * distance/stipend calculation via onRouteCalculated — never shown on the map.
+ * The displayed route is always computed from the volunteer's current live position.
  */
+
+// Minimum volunteer movement (metres) before the live route recalculates.
+const LIVE_ROUTE_THRESHOLD = 30;
+
 export function TaskRouteMap({
   pickup,
   delivery,
@@ -81,6 +89,15 @@ export function TaskRouteMap({
   const [mapRef,     setMapRef]     = useState(null);
   const [solidPaths, setSolidPaths] = useState([]); // array of {lat,lng}[] — all solid segments
   const [dottedArcs, setDottedArcs] = useState([]); // array of {lat,lng}[] — dotted connectors
+
+  // ── Live route state (separate from the frozen acceptance-time route) ─────
+  // Used only for assigned / picked_up statuses.
+  // Does not affect onRouteCalculated or any distance/stipend logic.
+  const [liveSolidPaths, setLiveSolidPaths] = useState([]);
+  const [liveDottedArcs, setLiveDottedArcs] = useState([]);
+  // Tracks the volunteer position at which the live route was last fetched.
+  const liveRouteCalcPosRef = useRef(null);
+  const liveRouteKeyRef     = useRef(null);
 
   const lastKeyRef  = useRef(null);
   const timerRef    = useRef(null);
@@ -364,6 +381,113 @@ export function TaskRouteMap({
     return () => { if (timerRef.current) clearTimeout(timerRef.current); };
   }, [buildWaypoints, isLoaded, routeFrozen]);
 
+  // ── Live route effect ─────────────────────────────────────────────────────
+  // Runs independently of the frozen route effect above.
+  // Only active when status is "assigned" or "picked_up" AND volunteer has live coords.
+  // Determines destination: "assigned" → Pickup, "picked_up" → Dropoff.
+  // Recalculates only when volunteer moves more than LIVE_ROUTE_THRESHOLD metres.
+  // Never touches onRouteCalculated, routeFrozen, or any distance/stipend logic.
+  useEffect(() => {
+    const liveStatus = (volunteer?.status || "").toLowerCase();
+    const isLiveActive = liveStatus === "assigned" || liveStatus === "picked_up";
+
+    if (!isLiveActive || !hasV) {
+      // Clear live paths when not in an active live-route status
+      setLiveSolidPaths([]);
+      setLiveDottedArcs([]);
+      liveRouteCalcPosRef.current = null;
+      liveRouteKeyRef.current     = null;
+      return;
+    }
+
+    // Volunteer live position
+    const volPos = { lat: vLat, lng: vLng };
+
+    // Destination: Pickup when assigned (heading to collect food),
+    //              Dropoff when picked_up (heading to deliver food).
+    const dest = liveStatus === "assigned"
+      ? (hasP ? { lat: pLat, lng: pLng } : null)
+      : (hasD ? { lat: dLat, lng: dLng } : null);
+
+    if (!dest) return;
+
+    // Threshold check: skip recalculation if volunteer hasn't moved enough
+    const lastCalcPos = liveRouteCalcPosRef.current;
+    if (lastCalcPos) {
+      const moved = distMetres(lastCalcPos, volPos);
+      if (moved < LIVE_ROUTE_THRESHOLD) return;
+    }
+
+    // Deduplication key — recalculate only when vol position changes meaningfully
+    const liveKey = `${vLat.toFixed(4)},${vLng.toFixed(4)}|${dest.lat.toFixed(4)},${dest.lng.toFixed(4)}`;
+    if (liveKey === liveRouteKeyRef.current) return;
+
+    // Record position and key before fetching to prevent duplicate calls
+    liveRouteCalcPosRef.current = volPos;
+    liveRouteKeyRef.current     = liveKey;
+
+    const wpts = [volPos, dest];
+    const pins = [volPos, dest];
+
+    const commitLive = (routePath) => {
+      const { solids, dotteds } = closePinGaps(routePath, pins);
+      setLiveSolidPaths(solids);
+      setLiveDottedArcs(dotteds);
+    };
+
+    // OSRM primary — shortest driving route, no alternatives
+    const fetchLiveOsrm = async () => {
+      try {
+        const coordStr = wpts.map((p) => `${p.lng},${p.lat}`).join(";");
+        const res = await fetch(
+          `https://router.project-osrm.org/route/v1/driving/${coordStr}` +
+          `?overview=full&geometries=geojson&alternatives=false`
+        );
+        if (!res.ok) throw new Error(`OSRM ${res.status}`);
+        const data  = await res.json();
+        const route = data?.routes?.[0];
+        if (!route?.geometry?.coordinates?.length) throw new Error("No route geometry");
+        const path = route.geometry.coordinates.map(([lng, lat]) => ({ lat, lng }));
+        commitLive(path);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    };
+
+    // Google Directions fallback
+    const fetchLiveGoogle = () => {
+      if (!isLoaded || !window.google?.maps) return;
+      new window.google.maps.DirectionsService().route(
+        {
+          origin:                   wpts[0],
+          destination:              wpts[1],
+          waypoints:                [],
+          travelMode:               window.google.maps.TravelMode.DRIVING,
+          provideRouteAlternatives: false,
+        },
+        (result, status) => {
+          if (status !== window.google.maps.DirectionsStatus.OK || !result?.routes?.[0]) return;
+          const route = result.routes[0];
+          const path  = (route.overview_path || []).map((pt) => ({
+            lat: pt.lat(), lng: pt.lng(),
+          }));
+          if (!path.length) return;
+          commitLive(path);
+        }
+      );
+    };
+
+    fetchLiveOsrm().then((ok) => {
+      if (!ok && isLoaded && window.google?.maps) {
+        fetchLiveGoogle();
+      }
+    });
+  // vLat/vLng drive recalculation — that's intentional for live tracking.
+  // pLat/pLng/dLat/dLng are stable task endpoints that don't change.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [volunteer?.status, vLat, vLng, hasV, hasP, pLat, pLng, hasD, dLat, dLng, isLoaded]);
+
   // ── Error state ───────────────────────────────────────────────────────────
   if (loadError) {
     return (
@@ -399,39 +523,54 @@ export function TaskRouteMap({
               gestureHandling:   "greedy",
             }}
           >
-            {/* ── Solid route segments (main route + pin extensions) ── */}
-            {solidPaths.map((seg, i) => (
-              <PolylineF
-                key={`solid-${i}`}
-                path={seg}
-                options={{ strokeColor: "#2563eb", strokeOpacity: 0.9, strokeWeight: 5 }}
-              />
-            ))}
+            {/* ── Route polylines ──────────────────────────────────────────
+                Live route (assigned / picked_up): Vol → Pickup or Vol → Dropoff.
+                Static route (all other states):   Pickup → Dropoff.
+                Only one set is shown at a time — never both simultaneously.    */}
 
-            {/* ── Curved dotted arcs (only for truly unreachable pins) ── */}
-            {dottedArcs.map((pts, i) => (
-              <PolylineF
-                key={`dot-${i}`}
-                path={pts}
-                options={{
-                  strokeColor:   "#2563eb",
-                  strokeOpacity: 0,
-                  strokeWeight:  1,
-                  icons: [{
-                    icon: {
-                      path:          window.google?.maps?.SymbolPath?.CIRCLE ?? 0,
-                      fillColor:     "#2563eb",
-                      fillOpacity:   0.85,
-                      strokeColor:   "#ffffff",
-                      strokeWeight:  1,
-                      scale:         3,
-                    },
-                    offset: "0%",
-                    repeat: "14px",
-                  }],
-                }}
-              />
-            ))}
+            {(() => {
+              const liveStatus = (volunteer?.status || "").toLowerCase();
+              const showLive   = (liveStatus === "assigned" || liveStatus === "picked_up") && hasV;
+              const activeSolids = showLive ? liveSolidPaths : solidPaths;
+              const activeDotted = showLive ? liveDottedArcs : dottedArcs;
+              return (
+                <>
+                  {/* ── Solid route segments ── */}
+                  {activeSolids.map((seg, i) => (
+                    <PolylineF
+                      key={`solid-${i}`}
+                      path={seg}
+                      options={{ strokeColor: "#2563eb", strokeOpacity: 0.9, strokeWeight: 5 }}
+                    />
+                  ))}
+
+                  {/* ── Curved dotted arcs (only for truly unreachable pins) ── */}
+                  {activeDotted.map((pts, i) => (
+                    <PolylineF
+                      key={`dot-${i}`}
+                      path={pts}
+                      options={{
+                        strokeColor:   "#2563eb",
+                        strokeOpacity: 0,
+                        strokeWeight:  1,
+                        icons: [{
+                          icon: {
+                            path:          window.google?.maps?.SymbolPath?.CIRCLE ?? 0,
+                            fillColor:     "#2563eb",
+                            fillOpacity:   0.85,
+                            strokeColor:   "#ffffff",
+                            strokeWeight:  1,
+                            scale:         3,
+                          },
+                          offset: "0%",
+                          repeat: "14px",
+                        }],
+                      }}
+                    />
+                  ))}
+                </>
+              );
+            })()}
 
             {/* ── Pickup — green ── */}
             {hasP && (
