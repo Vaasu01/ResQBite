@@ -121,9 +121,6 @@ export default function DonorDashboard() {
           <h1 className="font-serif text-xl sm:text-2xl lg:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             Welcome back, {user?.organizationName || user?.name}
           </h1>
-          <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Thank you for rescuing food and reducing waste.
-          </p>
         </div>
 
         {/* Bank Onboarding Alert Banner */}

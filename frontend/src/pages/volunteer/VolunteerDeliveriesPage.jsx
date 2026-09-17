@@ -184,9 +184,6 @@ export default function VolunteerDeliveriesPage() {
           <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             My Deliveries
           </h1>
-          <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Manage ongoing food pickup and drop-off tasks assigned to you.
-          </p>
         </div>
         <span className="text-xs font-semibold text-[#756F67] dark:text-dark-muted bg-white dark:bg-dark-surface px-3 py-1.5 rounded-xl border border-[#E8E2D8] dark:border-dark-border shadow-xs">
           {totalFiltered} {currentTabLabel}

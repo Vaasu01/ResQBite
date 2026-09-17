@@ -98,9 +98,6 @@ export default function NgoPayoutsPage() {
         <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
           Payouts & Delivery Expenses
         </h1>
-        <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-          Track shelter delivery stipends, food item costs, and total expense history for received food claims.
-        </p>
       </div>
 
       {/* Stat card */}

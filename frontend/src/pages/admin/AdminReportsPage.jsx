@@ -199,9 +199,6 @@ const getISOStringForPicker = (dateObj) => {
             <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
               Platform Reports Management
             </h1>
-            <p className="text-xs text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-              Review delivery reports filed by volunteers and NGOs and manage user account suspensions.
-            </p>
           </div>
           <span className="text-xs font-semibold text-[#756F67] dark:text-dark-muted bg-white dark:bg-dark-surface px-3 py-1.5 rounded-xl border border-[#E8E2D8] dark:border-dark-border shadow-xs">
             {total} {total === 1 ? "Total Report" : "Total Reports"}

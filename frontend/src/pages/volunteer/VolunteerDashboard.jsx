@@ -276,9 +276,6 @@ export default function VolunteerDashboard() {
           <h1 className="font-serif text-xl sm:text-2xl lg:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight leading-tight">
             Welcome, {user?.name}
           </h1>
-          <p className="text-sm sm:text-base text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Thank you for delivering with ResQBite.
-          </p>
         </div>
 
         <div className="flex items-center gap-3 flex-wrap self-start sm:self-auto">

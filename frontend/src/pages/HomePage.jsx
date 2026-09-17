@@ -697,7 +697,12 @@ export default function HomePage() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p>© {new Date().getFullYear()} ResQBite — Turning surplus into sustenance. All rights reserved.</p>
+            <p className="text-center sm:text-left">
+              © {new Date().getFullYear()} ResQBite — Turning surplus into sustenance.
+              <br className="sm:hidden" />
+              <span className="hidden sm:inline"> </span>
+              <span className="block sm:inline text-center sm:text-left">All rights reserved.</span>
+            </p>
             <div className="flex items-center gap-6">
               <button onClick={() => scrollToSection("contact")} className="hover:text-[#1F2420]">Privacy Policy</button>
               <button onClick={() => scrollToSection("contact")} className="hover:text-[#1F2420]">Terms of Service</button>

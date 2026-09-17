@@ -90,9 +90,6 @@ export default function AdminSuspensionsPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             User Suspensions & History
           </h1>
-          <p className="text-xs text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Directory of all users who have been suspended at least once, with complete suspension audit logs and timelines.
-          </p>
         </div>
         <span className="text-xs font-semibold text-[#756F67] dark:text-dark-muted bg-white dark:bg-dark-surface px-3 py-1.5 rounded-xl border border-[#E8E2D8] dark:border-dark-border shadow-xs">
           {total} {total === 1 ? "Total Record" : "Total Records"}

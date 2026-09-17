@@ -92,9 +92,6 @@ export default function NgoDashboard() {
           <h1 className="font-serif text-xl sm:text-2xl lg:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight leading-tight">
             Welcome, {user?.organizationName || user?.name}
           </h1>
-          <p className="text-sm sm:text-base text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Browse available food listings and claim them.
-          </p>
         </div>
 
         {/* Featured Live Food Listings Command Button */}

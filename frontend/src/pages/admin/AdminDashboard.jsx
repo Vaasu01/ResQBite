@@ -56,9 +56,6 @@ export default function AdminDashboard() {
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             Welcome back, {user?.name || "Administrator"}
           </h1>
-          <p className="text-xs text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            System Overview & Graphical Analytics
-          </p>
         </div>
 
         <Link to="/admin/users">

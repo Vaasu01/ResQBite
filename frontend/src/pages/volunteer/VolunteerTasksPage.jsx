@@ -185,9 +185,6 @@ export default function VolunteerTasksPage() {
           <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             Available Delivery Tasks
           </h1>
-          <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Browse and accept open food delivery tasks near you.
-          </p>
         </div>
       </div>
 

@@ -245,9 +245,6 @@ export default function DonorListingsPage() {
           <h1 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
             My Food Listings
           </h1>
-          <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-            Manage your surplus food listings, monitor active claims, and post new surplus meals.
-          </p>
         </div>
         <div className="flex items-center gap-3 flex-wrap">
           <span className="text-xs font-semibold text-[#756F67] dark:text-dark-muted bg-white dark:bg-dark-surface px-3 py-1.5 rounded-xl border border-[#E8E2D8] dark:border-dark-border shadow-xs">

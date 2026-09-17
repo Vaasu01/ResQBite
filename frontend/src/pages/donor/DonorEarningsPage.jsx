@@ -55,9 +55,6 @@ export default function DonorEarningsPage() {
         <h1 className="font-serif text-2xl sm:text-[32px] font-semibold text-[#1F2420] dark:text-dark-text tracking-tight">
           My Earnings & Payouts
         </h1>
-        <p className="text-xs sm:text-sm text-[#756F67] dark:text-dark-muted mt-1 font-medium">
-          Track your food listing earnings on the ResQBite internal ledger and settlement status to your self-declared bank account.
-        </p>
       </div>
 
       {/* Stat Card */}

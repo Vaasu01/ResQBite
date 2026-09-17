@@ -97,9 +97,6 @@ export default function DonorHistoryPage() {
     <div className="space-y-6 pb-10">
       <div>
         <h1 className="text-2xl font-bold text-gray-900">Donation History &amp; Impact</h1>
-        <p className="text-gray-500 text-sm mt-1">
-          Your personal contribution to reducing food waste.
-        </p>
       </div>
 
       {/* Stats */}
