@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "@contexts/AuthContext.jsx";
-import { authService } from "@services/authService.js";
 import { Input } from "@components/ui/Input.jsx";
 import { Button } from "@components/ui/Button.jsx";
 import { Alert } from "@components/ui/Alert.jsx";
@@ -21,31 +20,21 @@ const roleRedirects = {
   volunteer: "/volunteer/dashboard",
 };
 
-// These backend messages indicate an unverified email
-const UNVERIFIED_PHRASES = ["verify your email", "email address"];
 
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [serverError, setServerError] = useState("");
-  const [isUnverifiedError, setIsUnverifiedError] = useState(false);
-  const [resendEmail, setResendEmail] = useState("");
-  const [resendSent, setResendSent] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [resendError, setResendError] = useState("");
 
   const {
     register,
     handleSubmit,
-    getValues,
     formState: { errors, isSubmitting },
   } = useForm({ resolver: zodResolver(schema) });
 
   const onSubmit = async (data) => {
     setServerError("");
-    setIsUnverifiedError(false);
-    setResendSent(false);
 
     try {
       const user = await login(data);
@@ -53,31 +42,7 @@ export default function LoginPage() {
       navigate(from, { replace: true });
     } catch (err) {
       const msg = err.response?.data?.message || "Login failed. Please try again.";
-      const isUnverified = UNVERIFIED_PHRASES.some((p) =>
-        msg.toLowerCase().includes(p)
-      );
       setServerError(msg);
-      setIsUnverifiedError(isUnverified);
-      if (isUnverified) {
-        // Pre-fill the email so the user can resend without retyping
-        setResendEmail(getValues("email") || "");
-      }
-    }
-  };
-
-  const handleResend = async () => {
-    if (!resendEmail.trim()) return;
-    setResending(true);
-    setResendError("");
-    try {
-      await authService.resendVerification(resendEmail.trim().toLowerCase());
-      setResendSent(true);
-    } catch (err) {
-      setResendError(
-        err.response?.data?.message || "Could not resend. Try again later."
-      );
-    } finally {
-      setResending(false);
     }
   };
 
@@ -118,50 +83,13 @@ export default function LoginPage() {
           )}
 
           {/* Generic error */}
-          {serverError && !isUnverifiedError && (
+          {serverError && (
             <Alert
               type="error"
               message={serverError}
               className="mb-5"
               onDismiss={() => setServerError("")}
             />
-          )}
-
-          {/* Email-not-verified error with inline resend */}
-          {serverError && isUnverifiedError && (
-            <Alert type="warning" title="Email not verified" className="mb-5">
-              <p className="mt-1">{serverError}</p>
-              {!resendSent ? (
-                <div className="mt-3 space-y-1.5">
-                  <div className="flex gap-2">
-                    <input
-                      type="email"
-                      value={resendEmail}
-                      onChange={(e) => setResendEmail(e.target.value)}
-                      placeholder="your@email.com"
-                      className="flex-1 border border-amber-300 bg-amber-50 rounded-xl px-3.5 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-amber-400 text-amber-900 placeholder:text-amber-400"
-                    />
-                    <Button
-                      size="xs"
-                      variant="warning"
-                      onClick={handleResend}
-                      loading={resending}
-                    >
-                      Resend
-                    </Button>
-                  </div>
-                  {resendError && (
-                    <p className="text-xs text-red-600 font-medium">
-                      {resendError}
-                    </p>
-                  )}
-                </div>
-              ) : (
-                <p className="mt-2 text-sm font-medium text-[#173D29] dark:text-emerald-400">
-                  ✅ Verification email sent — check your inbox.
-                </p>
-              )}
-            </Alert>
           )}
 
           <form

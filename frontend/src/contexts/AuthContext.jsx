@@ -54,17 +54,8 @@ export const AuthProvider = ({ children }) => {
   }, []);
 
   /**
-   * Resend verification email.
-   * When called while authenticated, uses the /me endpoint.
-   * When called before login, pass the user's email.
-   */
-  const resendVerification = useCallback(async (email) => {
-    await authService.resendVerification(email);
-  }, []);
-
-  /**
    * Re-fetch the current user from the server and sync local state.
-   * Useful after email verification or admin approval.
+   * Useful after admin approval.
    */
   const refreshUser = useCallback(async () => {
     try {
@@ -85,7 +76,6 @@ export const AuthProvider = ({ children }) => {
     logout,
     updateUser,
     refreshUser,
-    resendVerification,
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

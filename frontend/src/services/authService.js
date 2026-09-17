@@ -52,14 +52,6 @@ export const authService = {
   resetPassword: (token, data) =>
     apiClient.post(`/auth/reset-password/${token}`, data),
 
-  /** Verify email from the token in the emailed link */
-  verifyEmail: (token) => apiClient.get(`/auth/verify-email/${token}`),
-
-  /** Resend verification email — public (pass email) or authenticated (no body) */
-  resendVerification: (email) =>
-    email
-      ? apiClient.post("/auth/resend-verification", { email })
-      : apiClient.post("/auth/resend-verification/me"),
   /** Send OTP to donor email for editing bank details */
   sendBankEditOtp: () => apiClient.post("/auth/bank-edit-otp"),
   verifyBankEditOtp: (otp) => apiClient.post("/auth/bank-edit-otp/verify", { otp }),

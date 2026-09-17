@@ -69,12 +69,11 @@ const statusBadgeVariant = {
 };
 
 export default function ProfilePage() {
-  const { user, updateUser, isEmailVerified, resendVerification } = useAuth();
+  const { user, updateUser, isEmailVerified } = useAuth();
   const [profileError, setProfileError] = useState("");
   const [pwError, setPwError] = useState("");
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [avatarPreview, setAvatarPreview] = useState(null);
-  const [resendingSent, setResendingSent] = useState(false);
   const [bankModalOpen, setBankModalOpen] = useState(false);
   const [contactModalOpen, setContactModalOpen] = useState(false);
   const [capacityVal, setCapacityVal] = useState(user?.beneficiaryCapacity || 1);
@@ -83,7 +82,6 @@ export default function ProfilePage() {
   const [capacityError, setCapacityError] = useState("");
   const [avatarError, setAvatarError] = useState("");
   const [pwSuccess, setPwSuccess] = useState("");
-  const [resendError, setResendError] = useState("");
   const capacityTimerRef = useRef(null);
   const fileInputRef = useRef(null);
 
@@ -280,17 +278,6 @@ export default function ProfilePage() {
     }
   };
 
-  // ─── Resend verification ──────────────────────────────────────────────────────
-  const handleResendVerification = async () => {
-    setResendError("");
-    try {
-      await resendVerification(); // uses authenticated /me endpoint
-      setResendingSent(true);
-    } catch (err) {
-      setResendError(err.response?.data?.message || "Could not send verification email.");
-    }
-  };
-
   if (!user) {
     return (
       <div className="flex items-center justify-center py-24">
@@ -401,34 +388,6 @@ export default function ProfilePage() {
           </div>
         </div>
       </div>
-
-      {/* ── Email verification notice ─────────────────────────────────────── */}
-      {!isEmailVerified && (
-        <Alert
-          type="warning"
-          title="Verify your email address"
-          message={
-            resendingSent
-              ? "Verification email sent — check your inbox (and spam folder)."
-              : "You must verify your email address to access all platform features."
-          }
-          onDismiss={resendingSent ? () => setResendingSent(false) : undefined}
-        >
-          {!resendingSent && (
-            <button
-              onClick={handleResendVerification}
-              className="mt-2 text-xs font-semibold text-[#173D29] underline hover:text-[#1E4631] cursor-pointer"
-            >
-              Resend verification email
-            </button>
-          )}
-          {resendError && (
-            <p className="mt-2 text-xs text-red-600 font-medium">
-              {resendError}
-            </p>
-          )}
-        </Alert>
-      )}
 
       {/* ── Bank Payout Details (Donor Role) ─────────────────────────────────── */}
       {user?.role === "donor" && (

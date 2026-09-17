@@ -251,13 +251,6 @@ const definition = {
         responses: { 200: { description: "Password reset successful" }, 400: { description: "Invalid or expired token" } },
       },
     },
-    "/auth/verify-email/{token}": {
-      get: {
-        tags: ["Auth"], summary: "Verify email address from emailed link", security: [],
-        parameters: [{ in: "path", name: "token", required: true, schema: { type: "string" } }],
-        responses: { 200: { description: "Email verified" }, 400: { description: "Invalid or expired token" } },
-      },
-    },
     "/auth/me": {
       get: {
         tags: ["Auth"], summary: "Get current user profile",

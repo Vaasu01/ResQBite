@@ -49,15 +49,6 @@ export { send };
 
 
 export const emailService = {
-  sendEmailVerification: (user, verifyUrl) => {
-    // Always log the verification URL in development so you can verify without working SMTP
-    if (env.isDevelopment()) {
-      logger.info(`[Email] 🔗 VERIFY URL for ${user.email}: ${verifyUrl}`);
-    }
-    const { subject, html } = templates.emailVerificationEmail(user.name, verifyUrl);
-    return send({ to: user.email, subject, html });
-  },
-
   sendAccountRejected: (user) => {
     const { subject, html } = templates.accountRejectedEmail(user.name);
     return send({ to: user.email, subject, html });

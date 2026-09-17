@@ -105,60 +105,6 @@ export const authService = {
     return user;
   },
 
-  // ─── Verify email ──────────────────────────────────────────────────────────
-
-  verifyEmail: async (rawToken, { ipAddress } = {}) => {
-    const hashedToken = crypto.createHash("sha256").update(rawToken).digest("hex");
-    const user = await userRepository.findByEmailVerificationToken(hashedToken);
-
-    if (!user) throw AppError.badRequest("Invalid or expired email verification link.");
-
-    if (user.isEmailVerified) {
-      return user; // Gracefully return user if already verified
-    }
-
-    user.isEmailVerified = true;
-    user.emailVerificationToken = undefined;
-    user.emailVerificationExpires = undefined;
-    await user.save({ validateBeforeSave: false });
-
-    // sendEmailVerified removed — email verification link flow no longer used
-
-    await auditLogRepository.log({
-      action: "user.email_verified",
-      actorId: user._id,
-      actorRole: user.role,
-      targetModel: "User",
-      targetId: user._id,
-      ipAddress,
-    });
-
-    return user;
-  },
-
-  // ─── Resend verification email ──────────────────────────────────────────────
-
-  resendVerificationEmail: async (userId, { ipAddress } = {}) => {
-    const user = await userRepository.findById(userId);
-    if (!user) throw AppError.notFound("User not found.");
-    if (user.isEmailVerified) throw AppError.badRequest("Email is already verified.");
-
-    const verifyToken = user.createEmailVerificationToken();
-    await user.save({ validateBeforeSave: false });
-
-    const verifyUrl = `${env.CLIENT_URL}/verify-email/${verifyToken}`;
-    await emailService.sendEmailVerification(user, verifyUrl);
-
-    await auditLogRepository.log({
-      action: "user.email_verification_sent",
-      actorId: user._id,
-      actorRole: user.role,
-      ipAddress,
-    });
-
-    logger.info(`Verification email resent to ${user.email}`);
-  },
-
   // ─── Login ─────────────────────────────────────────────────────────────────
 
   login: async ({ email, password }, { ipAddress, userAgent } = {}) => {

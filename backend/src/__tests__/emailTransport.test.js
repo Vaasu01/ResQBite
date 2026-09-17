@@ -137,9 +137,8 @@ describe("Resend HTTPS Email Transport & Service Test Suite", () => {
     );
   });
 
-  test("6. All 37 public emailService functions exist with unchanged names and signatures", () => {
+  test("6. All 36 public emailService functions exist with unchanged names and signatures", () => {
     const requiredMethods = [
-      "sendEmailVerification",
       "sendAccountRejected",
       "sendAccountSuspended",
       "sendPasswordReset",

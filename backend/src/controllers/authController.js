@@ -37,45 +37,6 @@ export const authController = {
     });
   }),
 
-  // ─── Verify email ────────────────────────────────────────────────────────────
-  verifyEmail: catchAsync(async (req, res) => {
-    const { token } = req.params;
-    const user = await authService.verifyEmail(token, getRequestMeta(req));
-    return successResponse(res, {
-      message: "Email verified successfully. Your account is pending admin approval.",
-      data: {
-        _id: user._id,
-        email: user.email,
-        isEmailVerified: user.isEmailVerified,
-        status: user.status,
-      },
-    });
-  }),
-
-  // ─── Resend verification email ───────────────────────────────────────────────
-  resendVerification: catchAsync(async (req, res) => {
-    // Works for both unauthenticated (email in body) and authenticated users
-    let userId;
-    if (req.user) {
-      userId = req.user._id;
-    } else {
-      // Public: look up by email — silently succeed to avoid enumeration
-      const { userRepository } = await import("../repositories/index.js");
-      const user = await userRepository.findByEmail(req.body.email || "");
-      if (!user) {
-        return successResponse(res, {
-          message: "If that email is registered, a verification link has been sent.",
-        });
-      }
-      userId = user._id;
-    }
-
-    await authService.resendVerificationEmail(userId, getRequestMeta(req));
-    return successResponse(res, {
-      message: "Verification email sent. Please check your inbox.",
-    });
-  }),
-
   // ─── Login ───────────────────────────────────────────────────────────────────
   login: catchAsync(async (req, res) => {
     const { email, password } = req.body;

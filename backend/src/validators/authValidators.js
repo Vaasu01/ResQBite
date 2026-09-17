@@ -94,11 +94,6 @@ export const updateProfileSchema = Joi.object({
   location: location.optional(),
 });
 
-// Public resend — requires email; authenticated resend uses /me endpoint (no body needed)
-export const resendVerificationSchema = Joi.object({
-  email: Joi.string().email().lowercase().optional(),
-});
-
 export const saveBankDetailsSchema = Joi.object({
   accountHolderName: Joi.string().min(2).max(100).required().messages({
     "string.empty": "Account holder name is required.",

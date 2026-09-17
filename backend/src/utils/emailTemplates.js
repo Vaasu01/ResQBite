@@ -72,27 +72,12 @@ const layout = (content) => `
 
 // ─── Templates ────────────────────────────────────────────────────────────────
 
-export const emailVerificationEmail = (name, verifyUrl) => ({
-  subject: "Verify your ResQBite email address",
-  html: layout(`
-    <h2>Hi ${name},</h2>
-    <p>Please confirm your email address by clicking the button below.
-    This link is valid for <strong>24 hours</strong>.</p>
-    <a href="${verifyUrl}" class="btn">Verify Email Address</a>
-    <hr class="divider"/>
-    <p>Or copy and paste this link into your browser:</p>
-    <div class="token-box">${verifyUrl}</div>
-    <p class="note">If you didn't create a ResQBite account, you can safely ignore this email.</p>
-  `),
-});
-
 export const accountRejectedEmail = (name) => ({
   subject: "Your ResQBite application was rejected",
   html: layout(`
     <h2>Hi ${name},</h2>
     <p>We've reviewed your ResQBite account application and your registration has been <strong>rejected</strong>.</p>
-    <p>If you believe this is a mistake or would like more information, please contact our support
-    team by replying to this email.</p>
+    <p>If you believe this is a mistake or would like more information, please contact support.</p>
   `),
 });
 
@@ -106,7 +91,7 @@ export const accountSuspendedEmail = (name, suspendedFrom, suspendedUntil) => ({
     <p><strong>Suspended until:</strong> ${new Date(suspendedUntil).toLocaleString("en-IN", { dateStyle: "long", timeStyle: "short" })}</p>
     <p>Your account will be automatically reactivated once the suspension period ends.</p>
     ` : ""}
-    <p>If you believe this is an error, please contact support by replying to this email.</p>
+    <p>If you believe this is an error, please contact support.</p>
   `),
 });
 
@@ -114,15 +99,11 @@ export const passwordResetEmail = (name, resetUrl) => ({
   subject: "Reset your ResQBite password",
   html: layout(`
     <h2>Hi ${name},</h2>
-    <p>We received a request to reset your password.
-    Click the button below to set a new password.</p>
+    <p>We received a request to reset your password. Use the link below to set a new password.</p>
     <p>This link expires in <strong>30 minutes</strong>.</p>
-    <a href="${resetUrl}" class="btn">Reset Password</a>
     <hr class="divider"/>
-    <p>Or copy and paste this link into your browser:</p>
     <div class="token-box">${resetUrl}</div>
-    <p class="note">If you didn't request a password reset, please ignore this email.
-    Your password will remain unchanged.</p>
+    <p class="note">If you didn't request a password reset, please ignore this email. Your password will remain unchanged.</p>
   `),
 });
 
@@ -131,9 +112,7 @@ export const passwordChangedEmail = (name) => ({
   html: layout(`
     <h2>Hi ${name},</h2>
     <p>Your ResQBite account password was successfully changed.</p>
-    <p>If you did not make this change, please reset your password immediately and contact
-    support.</p>
-    <a href="${baseUrl}/forgot-password" class="btn btn-danger">Reset My Password</a>
+    <p>If you did not make this change, please reset your password immediately by visiting the forgot password page and contact support.</p>
   `),
 });
 
@@ -144,8 +123,7 @@ export const claimConfirmedEmail = (ngoName, listingTitle, pickupAddress) => ({
     <p>Hi ${ngoName},</p>
     <p>Your claim for <strong>"${listingTitle}"</strong> has been confirmed by the donor.</p>
     <p><strong>Pickup Address:</strong> ${pickupAddress}</p>
-    <p>Please arrange pickup before the expiry time listed on the platform.</p>
-    <a href="${baseUrl}/ngo/claims" class="btn">View My Claims</a>
+    <p>Please log in to the platform and arrange pickup before the expiry time listed on your claim.</p>
   `),
 });
 
@@ -154,10 +132,8 @@ export const deliveryCompletedEmail = (donorName, listingTitle) => ({
   html: layout(`
     <h2>Delivery Complete 🎉</h2>
     <p>Hi ${donorName},</p>
-    <p>The food from your listing <strong>"${listingTitle}"</strong> has been successfully
-    delivered by a volunteer.</p>
-    <p>Thank you for your contribution to reducing food waste!</p>
-    <a href="${baseUrl}/donor/history" class="btn">View Impact</a>
+    <p>The food from your listing <strong>"${listingTitle}"</strong> has been successfully delivered by a volunteer.</p>
+    <p>Thank you for your contribution to reducing food waste! You can view your impact by logging in to the platform.</p>
   `),
 });
 
@@ -171,8 +147,7 @@ export const donorWarningEmail = (donorName, redFlagCount) => ({
     <p>This is an automated notification from the <strong>ResQBite Safety Team</strong>.</p>
     <p>Your donor account has accumulated <strong>${redFlagCount} Red Flags</strong> due to food quality or safety rejections during pickup inspection.</p>
     <p><strong>Important Note:</strong> Accounts reaching 5 Red Flags are automatically suspended to ensure community safety.</p>
-    <p>Please ensure all donated food is strictly inspected, safe, and fresh prior to listing.</p>
-    <a href="${baseUrl}/donor/dashboard" class="btn">Go to Dashboard</a>
+    <p>Please log in to your dashboard and ensure all donated food is strictly inspected, safe, and fresh prior to listing.</p>
   `),
 });
 
@@ -298,9 +273,7 @@ export const accountActivatedEmail = (name) => ({
     <h2>Great news, ${name}!</h2>
     <p>Your ResQBite account has been reviewed and <strong>activated</strong> by our admin team.</p>
     <p>You can now log in and start using the platform immediately.</p>
-    <a href="${baseUrl}/login" class="btn">Log In Now →</a>
-    <hr class="divider"/>
-    <p class="note">If you have any questions, reply to this email and our team will assist you.</p>
+    <p class="note">If you have any questions, please contact support.</p>
   `),
 });
 
@@ -313,8 +286,7 @@ export const volunteerWarningEmail = (volunteerName, redFlagCount) => ({
     <p>This is an automated notification from the <strong>ResQBite Safety Team</strong>.</p>
     <p>Your volunteer account has accumulated <strong>${redFlagCount} Red Flags</strong> due to food damage or avoidable delays reported during delivery inspection.</p>
     <p><strong>Important Note:</strong> Accounts reaching 5 Red Flags are automatically suspended.</p>
-    <p>Please ensure careful handling and timely delivery of all assigned tasks.</p>
-    <a href="${baseUrl}/volunteer/dashboard" class="btn">Go to Dashboard</a>
+    <p>Please log in to your dashboard and ensure careful handling and timely delivery of all assigned tasks.</p>
   `),
 });
 
@@ -326,8 +298,7 @@ export const claimSubmittedToDonorEmail = (donorName, ngoName, listingTitle) => 
     <h2>Hi ${donorName},</h2>
     <p>Great news! A recipient organisation has claimed your food listing:</p>
     <p style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:14px 18px;font-size:15px;font-weight:700;color:#15803d;">"${listingTitle}"</p>
-    <p><strong>${ngoName}</strong> would like to collect this food. Please log in to confirm or reject their claim.</p>
-    <a href="${baseUrl}/donor/listings" class="btn">Review Claim</a>
+    <p><strong>${ngoName}</strong> would like to collect this food. Please log in to the platform to confirm or reject their claim.</p>
     <p class="note">If you do not respond, the claim may expire automatically.</p>
   `),
 });
@@ -337,8 +308,7 @@ export const deliveryCancelledEmail = (donorName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${donorName},</h2>
     <p>The delivery for your food listing <strong>"${listingTitle}"</strong> has been <strong>cancelled</strong>.</p>
-    <p>Your listing has been returned to <span class="badge badge-green">Available</span> status and can be claimed again.</p>
-    <a href="${baseUrl}/donor/listings" class="btn">View My Listings</a>
+    <p>Your listing has been returned to <span class="badge badge-green">Available</span> status and can be claimed again. Please log in to the platform to view your listings.</p>
   `),
 });
 
@@ -347,9 +317,8 @@ export const deliveryExpiredEmail = (donorName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${donorName},</h2>
     <p>Unfortunately, the delivery for your food listing <strong>"${listingTitle}"</strong> has <strong>expired</strong> before it could be completed.</p>
-    <p>You can post a new listing if you have more surplus food available.</p>
-    <a href="${baseUrl}/donor/listings" class="btn">Post New Listing</a>
-    <p class="note">If you believe this is an error, please contact our support team.</p>
+    <p>You can log in to the platform to post a new listing if you have more surplus food available.</p>
+    <p class="note">If you believe this is an error, please contact support.</p>
   `),
 });
 
@@ -358,9 +327,8 @@ export const recipientRejectedDeliveryEmail = (donorName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${donorName},</h2>
     <p>The recipient has rejected the delivery of your food listing <strong>"${listingTitle}"</strong>.</p>
-    <p>The ResQBite admin team has been notified and will review this incident.</p>
-    <a href="${baseUrl}/donor/history" class="btn">View Delivery History</a>
-    <p class="note">If you have questions, please reply to this email.</p>
+    <p>The ResQBite admin team has been notified and will review this incident. You can log in to the platform to view your delivery history.</p>
+    <p class="note">If you have questions, please contact support.</p>
   `),
 });
 
@@ -369,8 +337,7 @@ export const agentRejectedPickupEmail = (donorName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${donorName},</h2>
     <p>The delivery agent has rejected the pickup of your food listing <strong>"${listingTitle}"</strong> due to a food quality or safety concern.</p>
-    <p>The ResQBite admin team has been notified and will review this incident.</p>
-    <a href="${baseUrl}/donor/history" class="btn">View Delivery History</a>
+    <p>The ResQBite admin team has been notified and will review this incident. You can log in to the platform to view your delivery history.</p>
     <p class="note">Please ensure all future donations meet food safety standards before listing.</p>
   `),
 });
@@ -409,10 +376,9 @@ export const pickupRejectedNgoEmail = (ngoName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${ngoName},</h2>
     <p>Unfortunately, your claimed food <strong>"${listingTitle}"</strong> was rejected by the delivery agent at the donor's location and could not be picked up.</p>
-    <p>Your claim has been cancelled. Please check the platform for other available listings.</p>
+    <p>Your claim has been cancelled. Please log in to the platform to check for other available listings.</p>
     <p><strong>Refund Notice:</strong> If this was a paid claim, your refund will be shortly initiated back to your original payment method.</p>
-    <a href="${baseUrl}/ngo/listings" class="btn">Browse Listings</a>
-    <p class="note">If you have questions, please reply to this email.</p>
+    <p class="note">If you have questions, please contact support.</p>
   `),
 });
 
@@ -422,8 +388,7 @@ export const pickupRejectedVolunteerEmail = (volunteerName, listingTitle, donorN
   html: layout(`
     <h2>Hi ${volunteerName},</h2>
     <p>You have successfully recorded a pickup rejection for <strong>"${listingTitle}"</strong> from <strong>${donorName}</strong>.</p>
-    <p>This has been logged and the ResQBite team has been notified.</p>
-    <a href="${baseUrl}/volunteer/tasks" class="btn">View My Tasks</a>
+    <p>This has been logged and the ResQBite team has been notified. Please log in to the platform to view your tasks.</p>
   `),
 });
 
@@ -435,10 +400,9 @@ export const foodExpiredNgoEmail = (ngoName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${ngoName},</h2>
     <p>The food you claimed — <strong>"${listingTitle}"</strong> — has expired before it could be delivered to you.</p>
-    <p>Your claim has been closed. Please check the platform for other available listings.</p>
+    <p>Your claim has been closed. Please log in to the platform to check for other available listings.</p>
     <p><strong>Refund Notice:</strong> If this was a paid claim, your refund will be shortly initiated back to your original payment method.</p>
-    <a href="${baseUrl}/ngo/listings" class="btn">Browse Listings</a>
-    <p class="note">If you have questions, please reply to this email.</p>
+    <p class="note">If you have questions, please contact support.</p>
   `),
 });
 
@@ -448,8 +412,7 @@ export const foodExpiredVolunteerEmail = (volunteerName, listingTitle) => ({
   html: layout(`
     <h2>Hi ${volunteerName},</h2>
     <p>The food assigned to you — <strong>"${listingTitle}"</strong> — has expired before delivery could be completed.</p>
-    <p>This task has been closed. Please check the platform for new available tasks.</p>
-    <a href="${baseUrl}/volunteer/tasks" class="btn">Browse Tasks</a>
+    <p>This task has been closed. Please log in to the platform to check for new available tasks.</p>
   `),
 });
 
@@ -463,7 +426,7 @@ export const deliveryRejectedNgoEmail = (ngoName, listingTitle) => ({
     <p>Your rejection of the food delivery <strong>"${listingTitle}"</strong> has been recorded.</p>
     <p>The ResQBite team has been notified and will review this incident.</p>
     <p><strong>Refund Notice:</strong> If this was a paid claim, your refund will be shortly initiated back to your original payment method.</p>
-    <p class="note">If you believe this was an error, please contact support by replying to this email.</p>
+    <p class="note">If you believe this was an error, please contact support.</p>
   `),
 });
 
@@ -474,7 +437,7 @@ export const deliveryRejectedVolunteerEmail = (volunteerName, listingTitle, ngoN
     <h2>Hi ${volunteerName},</h2>
     <p>The recipient <strong>${ngoName}</strong> has rejected the delivery of <strong>"${listingTitle}"</strong>.</p>
     <p>This has been recorded and the ResQBite team has been notified.</p>
-    <p class="note">A red flag has been added to your account. If you believe this was an error, please contact support by replying to this email.</p>
+    <p class="note">A red flag has been added to your account. If you believe this was an error, please contact support.</p>
   `),
 });
 
@@ -486,8 +449,7 @@ export const deliverySuccessNgoEmail = (ngoName, listingTitle, donorName) => ({
   html: layout(`
     <h2>Hi ${ngoName},</h2>
     <p>The food <strong>"${listingTitle}"</strong> from <strong>${donorName}</strong> has been successfully delivered to you.</p>
-    <p>Thank you for being part of the ResQBite community and helping reduce food waste.</p>
-    <a href="${baseUrl}/ngo/claims" class="btn">View My Claims</a>
+    <p>Thank you for being part of the ResQBite community and helping reduce food waste. You can log in to the platform to view your claims.</p>
   `),
 });
 
@@ -497,8 +459,7 @@ export const deliverySuccessVolunteerEmail = (volunteerName, listingTitle, ngoNa
   html: layout(`
     <h2>Hi ${volunteerName},</h2>
     <p>You have successfully completed the delivery of <strong>"${listingTitle}"</strong> to <strong>${ngoName}</strong>.</p>
-    <p>Your stipend has been credited to your wallet. Thank you for your service!</p>
-    <a href="${baseUrl}/volunteer/wallet" class="btn">View My Wallet</a>
+    <p>Your stipend has been credited to your wallet. Please log in to the platform to view your wallet. Thank you for your service!</p>
   `),
 });
 
@@ -510,8 +471,7 @@ export const bankDetailsSavedEmail = (donorName) => ({
   html: layout(`
     <h2>Hi ${donorName},</h2>
     <p>Your bank details have been successfully saved on ResQBite. Your account is now ready to receive payments for food donations.</p>
-    <p>If you did not make this change, please contact support immediately by replying to this email.</p>
-    <a href="${baseUrl}/profile" class="btn">Go to Profile</a>
+    <p>If you did not make this change, please contact support immediately.</p>
   `),
 });
 
@@ -522,8 +482,7 @@ export const contactDetailsUpdatedEmail = (name, updatedFields) => ({
     <h2>Hi ${name},</h2>
     <p>Your contact details on ResQBite have been successfully updated.</p>
     <p><strong>Updated:</strong> ${updatedFields}</p>
-    <p>If you did not make this change, please contact support immediately by replying to this email.</p>
-    <a href="${baseUrl}/profile" class="btn">Go to Profile</a>
+    <p>If you did not make this change, please contact support immediately.</p>
   `),
 });
 
@@ -534,7 +493,7 @@ export const reportedNotificationEmail = (name) => ({
     <h2>Hi ${name},</h2>
     <p>A report has been filed against your ResQBite account in relation to a recent delivery.</p>
     <p>Our admin team will review this report and may contact you if further information is needed. <strong>No action has been taken on your account at this time.</strong></p>
-    <p class="note">If you believe this report is incorrect, please contact support by replying to this email.</p>
+    <p class="note">If you believe this report is incorrect, please contact support.</p>
   `),
 });
 
@@ -545,6 +504,5 @@ export const accountReactivatedEmail = (name) => ({
     <h2>Hi ${name},</h2>
     <p>Your ResQBite account suspension has ended and your account is now <strong>active</strong> again.</p>
     <p>You can log in and resume using the platform immediately. Please ensure you follow platform guidelines to avoid future suspensions.</p>
-    <a href="${baseUrl}/login" class="btn">Log In Now →</a>
   `),
 });
