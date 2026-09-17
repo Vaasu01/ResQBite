@@ -340,7 +340,7 @@ export default function RegisterPage() {
                     <span className="text-xl">📱</span>
                     <div>
                       <p className="text-sm font-semibold text-[#1F2420] dark:text-dark-text">Mobile OTP</p>
-                      <p className="text-xs text-[#756F67] dark:text-dark-muted">Sent to <strong>{getValues("phone")}</strong></p>
+                      <p className="text-xs text-[#756F67] dark:text-dark-muted"> <strong>{getValues("phone")}</strong></p>
                     </div>
                   </div>
                   {mobileVerified && (
@@ -398,7 +398,7 @@ export default function RegisterPage() {
                     <span className="text-xl">📧</span>
                     <div>
                       <p className="text-sm font-semibold text-[#1F2420] dark:text-dark-text">Email OTP</p>
-                      <p className="text-xs text-[#756F67] dark:text-dark-muted">Sent to <strong>{getValues("email")}</strong></p>
+                      <p className="text-xs text-[#756F67] dark:text-dark-muted"> <strong>{getValues("email")}</strong></p>
                     </div>
                   </div>
                   {emailVerified && (
