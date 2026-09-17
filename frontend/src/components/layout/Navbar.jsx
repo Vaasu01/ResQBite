@@ -7,12 +7,9 @@ import {
   Bars3Icon,
   ArrowRightOnRectangleIcon,
   Cog6ToothIcon,
-  SunIcon,
-  MoonIcon,
 } from "@heroicons/react/24/outline";
 import { useAuth } from "@contexts/AuthContext.jsx";
 import { useNotifications } from "@contexts/NotificationContext.jsx";
-import { useTheme } from "@contexts/ThemeContext.jsx";
 import clsx from "clsx";
 
 const dashboardPaths = {
@@ -25,7 +22,6 @@ const dashboardPaths = {
 export const Navbar = ({ onMenuToggle }) => {
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
-  const { isDark, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -56,18 +52,6 @@ export const Navbar = ({ onMenuToggle }) => {
         </Link>
 
         <div className="flex-1" />
-
-        {/* Dark mode toggle */}
-        <button
-          onClick={toggleTheme}
-          className="p-2 rounded-xl text-[#756F67] dark:text-dark-muted hover:bg-[#EFEAE2] dark:hover:bg-dark-elevated transition-colors cursor-pointer"
-          aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
-        >
-          {isDark
-            ? <SunIcon className="w-5 h-5 text-amber-400" />
-            : <MoonIcon className="w-5 h-5" />
-          }
-        </button>
 
         {/* Notifications Bell Icon */}
         <Link

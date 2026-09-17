@@ -9,34 +9,12 @@ const ThemeContext = createContext(null);
  * - Toggles the "dark" class on <html>
  */
 export const ThemeProvider = ({ children }) => {
-  const [isDark, setIsDark] = useState(() => {
-    const stored = localStorage.getItem("rescuebite-theme");
-    if (stored) return stored === "dark";
-    // System preference
-    return window.matchMedia?.("(prefers-color-scheme: dark)").matches ?? false;
-  });
+  const [isDark, setIsDark] = useState(false);
 
-  // Apply / remove .dark class on <html>
+  // Always enforce light mode — remove .dark class and lock localStorage to light
   useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add("dark");
-    } else {
-      root.classList.remove("dark");
-    }
-    localStorage.setItem("rescuebite-theme", isDark ? "dark" : "light");
-  }, [isDark]);
-
-  // Listen for system preference changes (only when user hasn't explicitly chosen)
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = (e) => {
-      if (!localStorage.getItem("rescuebite-theme")) {
-        setIsDark(e.matches);
-      }
-    };
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
+    document.documentElement.classList.remove("dark");
+    localStorage.setItem("rescuebite-theme", "light");
   }, []);
 
   const toggleTheme = useCallback(() => setIsDark((d) => !d), []);
