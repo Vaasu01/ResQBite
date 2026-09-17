@@ -364,7 +364,7 @@ function CreateListingContent() {
               <Input label="Pincode *" required placeholder="560001" error={errors.pincode?.message} {...register("pincode")} />
               <Textarea
                 label="Pickup Instructions (Optional)"
-                placeholder="Add useful pickup instructions, such as entrance details or who to contact."
+                placeholder="Add useful pickup instructions."
                 rows={2}
                 error={errors.pickupInstructions?.message}
                 {...register("pickupInstructions")}
