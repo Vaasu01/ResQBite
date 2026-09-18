@@ -380,6 +380,10 @@ export const adminService = {
     }
 
     (auditLogsResult.docs || []).forEach((log) => {
+      // Skip report-based suspension logs — these are already represented by the
+      // ACCOUNT SUSPENDED entry built from the User document fields above.
+      if (log.action.includes("_suspended_from_report")) return;
+
       const isSystemLog =
         log.actorRole === "system" ||
         log.action.includes("auto_suspended") ||
