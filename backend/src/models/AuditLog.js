@@ -30,10 +30,15 @@ const auditLogSchema = new Schema(
         "admin.user_rejected",
         "admin.user_deleted",
         "admin.role_changed",
+        "admin.ngo_suspended_from_report",
+        "admin.volunteer_suspended_from_report",
+        "admin.report_cancelled",
+        "admin.donor_settlement_processed",
         // Food listings
         "listing.created",
         "listing.updated",
         "listing.deleted",
+        "listing.cancelled_and_deleted",
         "listing.status_changed",
         // Claims
         "claim.submitted",
