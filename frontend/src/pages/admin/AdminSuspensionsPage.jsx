@@ -113,8 +113,8 @@ export default function AdminSuspensionsPage() {
         <div className="flex items-center gap-1.5 overflow-x-auto flex-nowrap max-w-full pb-1 text-xs [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {[
             { label: "All Roles", value: "" },
-            { label: "Volunteers", value: "volunteer" },
-            { label: "NGOs", value: "ngo" },
+            { label: "Delivery Agents", value: "volunteer" },
+            { label: "Recipients", value: "ngo" },
           ].map((tab) => (
             <button
               key={tab.label}
