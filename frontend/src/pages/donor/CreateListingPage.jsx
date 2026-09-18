@@ -278,7 +278,7 @@ function CreateListingContent() {
                 {...register("price")}
               />
               <p className="text-[11px] text-[#756F67] dark:text-dark-muted font-medium mt-1">
-                food cost must be around 50% of the actual price.
+                food cost must be less than 50% of the actual price(0 for free donations).
               </p>
             </div>
           </div>

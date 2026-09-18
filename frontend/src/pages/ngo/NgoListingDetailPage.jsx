@@ -594,6 +594,8 @@ export default function NgoListingDetailPage() {
               <li>You accept full responsibility for determining whether the food is safe for consumption.</li>
               <li>You understand that ResQBite, the donor, and the volunteer are not liable for food rejected due to quality concerns after inspection.</li>
               <li>If the food appears spoiled, contaminated, tampered with, or unsafe, you will reject the donation.</li>
+              <li>If the food is brough in delivery agent's food dishes , which remain their property and must be emptied and returned on delivery.</li>
+
             </ul>
             <label className="flex items-start gap-2.5 pt-2 cursor-pointer group border-t border-[#C2D4C8] dark:border-dark-border">
               <input

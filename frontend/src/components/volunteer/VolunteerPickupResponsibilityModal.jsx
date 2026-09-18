@@ -54,6 +54,7 @@ export function VolunteerPickupResponsibilityModal({
             Before Pickup Checklist:
           </h4>
           <ul className="list-disc list-inside space-y-1 text-[#756F67] dark:text-dark-muted font-medium">
+            <li>You are strictly responsible for bringing food dishes if the food  needs to be containerized to be delivered and ensuring they are collected afterward.</li>
             <li>Inspect packaging for damage, leaks, or tampering.</li>
             <li>Verify food is free of unusual odor or visible spoilage.</li>
             <li>Confirm food quantity matches the listing details.</li>
