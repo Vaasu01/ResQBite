@@ -380,9 +380,32 @@ export const adminService = {
     }
 
     (auditLogsResult.docs || []).forEach((log) => {
-      // Skip report-based suspension logs — these are already represented by the
-      // ACCOUNT SUSPENDED entry built from the User document fields above.
-      if (log.action.includes("_suspended_from_report")) return;
+      // For report-based and auto suspension logs:
+      // - Skip if user is currently suspended (User fields are live — avoid duplicate with ACCOUNT SUSPENDED card above)
+      // - Show if user is reactivated (User fields cleared) — reconstruct ACCOUNT SUSPENDED card from log.after for permanent history
+      const isReportBased = log.action.includes("_suspended_from_report");
+      const isAutoSuspended = log.action === "volunteer.suspended";
+
+      if ((isReportBased || isAutoSuspended) && (user.status === "suspended" || user.suspendedUntil)) return;
+
+      if ((isReportBased || isAutoSuspended) && log.after?.suspendedUntil) {
+        const isAutoSystem = isAutoSuspended;
+        timeline.push({
+          id: `log_${log._id}`,
+          type: "suspension",
+          title: "ACCOUNT SUSPENDED",
+          status: "active",
+          from: log.after.suspendedAt || log.createdAt,
+          to: log.after.suspendedUntil,
+          reason: log.after.suspensionReason || log.note || "Account suspended",
+          actor: isAutoSystem ? "System" : "Admin",
+          createdAt: log.after.suspendedAt || log.createdAt,
+        });
+        return;
+      }
+
+      // Skip if no useful after data to reconstruct from (old logs before the fix)
+      if (isReportBased || isAutoSuspended) return;
 
       const isSystemLog =
         log.actorRole === "system" ||

@@ -272,6 +272,13 @@ export const reportService = {
       actorRole: "admin",
       targetModel: "User",
       targetId: targetUser._id,
+      before: { status: targetUser.status },
+      after: {
+        status: "suspended",
+        suspendedAt: new Date(),
+        suspendedUntil: untilDate,
+        suspensionReason: actionNote || `Suspended following report: "${report.reason}"`,
+      },
       note: `${targetUser.role.toUpperCase()} suspended until ${untilDate.toISOString()} following report ${report._id}`,
       ipAddress,
     });

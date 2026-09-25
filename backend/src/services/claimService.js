@@ -667,6 +667,20 @@ export const claimService = {
                 }
                 emailService.sendAccountSuspended?.(volunteer);
                 notificationService.notifyAccountSuspended(volunteer._id);
+                await auditLogRepository.log({
+                  action: "volunteer.suspended",
+                  actorId: volunteer._id,
+                  actorRole: "system",
+                  targetModel: "User",
+                  targetId: volunteer._id,
+                  after: {
+                    status: "suspended",
+                    suspendedAt: now,
+                    suspendedUntil: sevenDays,
+                    suspensionReason: "Automated 7-Day Suspension: 5 red flags accumulated (expired delivery).",
+                  },
+                  note: "5 Volunteer Red Flags reached — 7-day account suspension applied (expired delivery)",
+                });
               } else {
                 // 1–2 or 4 flags — just notify
                 notificationService.notifyVolunteerRedFlag(volunteer._id, flagCount, "an assigned delivery expired before completion");
@@ -977,6 +991,12 @@ export const claimService = {
             actorRole: "ngo",
             targetModel: "User",
             targetId: volunteer._id,
+            after: {
+              status: "suspended",
+              suspendedAt: new Date(),
+              suspendedUntil: sevenDays,
+              suspensionReason: "Automated 7-Day Suspension: Accumulated 5 delivery red flags.",
+            },
             note: "5 Volunteer Red Flags reached — 7-day account suspension applied",
           });
         } else {
